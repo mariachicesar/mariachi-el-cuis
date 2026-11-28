@@ -62,13 +62,13 @@ function copyFor(slug: string, locale: Locale): CtaCopy {
       return es
         ? {
             heading: '¿Necesita mariachi para un velorio, misa o sepelio?',
-            body: 'Tocamos en funerarias, iglesias y cementerios de todo el Condado de Los Ángeles, muchas veces con poco aviso. Llámenos y le confirmamos en minutos.',
+            body: 'Tocamos en funerarias, iglesias y cementerios de todo el Condado de Los Ángeles. Llámenos y le confirmamos en minutos.',
             primaryLabel: 'Pedir cotización',
             primaryHref: '/book',
           }
         : {
             heading: 'Need mariachi for a viewing, Mass, or burial?',
-            body: 'We play funeral homes, churches, and cemeteries across Los Angeles County, often on short notice. Call and we will confirm within minutes.',
+            body: 'We play funeral homes, churches, and cemeteries across Los Angeles County. Call and we will confirm within minutes.',
             primaryLabel: 'Request a quote',
             primaryHref: '/book',
           }

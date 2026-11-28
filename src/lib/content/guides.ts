@@ -84,18 +84,18 @@ export const GUIDES = [
   {
     slug: 'mariachi-funeral-songs',
     datePublished: '2026-09-15',
-    dateModified: '2026-11-02',
+    dateModified: '2026-11-27',
     title: {
       es: 'Canciones de mariachi para velorio y funeral',
       en: 'Mariachi songs for funerals and burials',
     },
     seoTitle: {
-      es: 'Canciones de Mariachi para Funeral y Velorio (Mamá y Papá)',
-      en: 'Mariachi Songs for a Funeral: For Mom, Dad & Loved Ones',
+      es: 'Canciones de Mariachi para Funeral, Velorio y Difuntos (30+)',
+      en: 'Mariachi Funeral Songs: 30+ for Mom, Dad & Loved Ones',
     },
     description: {
-      es: 'Las canciones que más piden las familias para despedir a mamá, papá o un ser querido: Amor de Madre, Mi Viejo, Yo Te Extrañaré y más. Mariachi en velorios y sepelios de LA, con poco aviso.',
-      en: 'The songs families request most to say goodbye: Mi Viejo, Yo Te Extrañaré, Nadie Es Eterno and more for the viewing, Mass, or burial. Live mariachi across LA County, often on short notice.',
+      es: '30+ canciones para despedir a un ser querido: Amor de Madre para mamá, Mi Viejo para papá, Amor Eterno y más. ¿Mariachi en Los Ángeles? Cotiza aquí.',
+      en: '30+ mariachi songs for a funeral, viewing, or burial: Amor de Madre for mom, Mi Viejo for dad, Amor Eterno and more. Need mariachi in Los Angeles? Get a quote.',
     },
   },
   {
