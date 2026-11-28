@@ -41,7 +41,7 @@ test('media page shows a visible title per clip, newest first', async ({ page })
   await expect(titles.last()).toHaveText('Sihualteco')
 })
 
-test('media page lists YouTube full songs then Shorts above the clips, newest first', async ({
+test('media page lists YouTube full songs then Shorts above the clips, most-viewed first', async ({
   page,
 }) => {
   await page.goto('/media')
@@ -51,14 +51,14 @@ test('media page lists YouTube full songs then Shorts above the clips, newest fi
   await expect(headings.nth(2)).toHaveText('Presentaciones en vivo')
 
   const songs = page.getByRole('list', { name: 'Canciones completas' }).locator('li h3')
-  await expect(songs).toHaveCount(9)
-  await expect(songs.first()).toHaveText('Cuando al Panteón (Cruz de Madera)')
-  await expect(songs.last()).toHaveText('Hasta Donde Te Quiero')
+  await expect(songs).toHaveCount(6)
+  await expect(songs.first()).toHaveText('Amor Eterno')
+  await expect(songs.last()).toHaveText('Cuando Dos Almas')
 
   const shorts = page.getByRole('list', { name: 'Shorts' }).locator('li h3')
   await expect(shorts).toHaveCount(12)
-  await expect(shorts.first()).toHaveText('La Diferencia')
-  await expect(shorts.last()).toHaveText('El Sinaloense')
+  await expect(shorts.first()).toHaveText('Hasta Que Te Conocí')
+  await expect(shorts.last()).toHaveText('El Pávido Návido')
 
   // Facades only: YouTube thumbnails, no player iframe until a click.
   await expect(page.locator('#main iframe')).toHaveCount(0)
@@ -84,13 +84,14 @@ test('media page emits VideoObject JSON-LD for every video', async ({ page }) =>
     const videos = ld
       .map((t) => JSON.parse(t) as Record<string, string>)
       .filter((d) => d['@type'] === 'VideoObject')
-    // 9 full songs + 12 Shorts + 12 S3 clips.
-    expect(videos).toHaveLength(33)
+    // 6 full songs + 12 Shorts + 12 S3 clips.
+    expect(videos).toHaveLength(30)
     const yt = videos.filter((d) => d.embedUrl?.startsWith('https://www.youtube.com/embed/'))
-    expect(yt).toHaveLength(21)
-    const laDiferencia = yt.find((d) => d.embedUrl!.endsWith('/Nrl5J8PWI1E'))!
-    expect(laDiferencia.uploadDate).toBe('2026-12-12T18:00:00Z')
-    expect(laDiferencia.duration).toBe('PT1M38S')
+    expect(yt).toHaveLength(18)
+    // Scheduled Short: uploadDate is its go-live time, not the private upload.
+    const topShort = yt.find((d) => d.embedUrl!.endsWith('/Qp-NVJrSfaU'))!
+    expect(topShort.uploadDate).toBe('2026-11-13T03:00:00Z')
+    expect(topShort.duration).toBe('PT29S')
   }
 })
 

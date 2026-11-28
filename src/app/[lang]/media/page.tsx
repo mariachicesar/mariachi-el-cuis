@@ -146,8 +146,6 @@ const MEDIA: {
 // Newest first. Array.prototype.sort is stable, so clips sharing an
 // uploadDate keep their order in MEDIA.
 const MEDIA_NEWEST_FIRST = newestFirst(MEDIA)
-const PERFORMANCES_NEWEST_FIRST = newestFirst(YOUTUBE_PERFORMANCES)
-const SHORTS_NEWEST_FIRST = newestFirst(YOUTUBE_SHORTS)
 
 const COPY = {
   es: {
@@ -283,7 +281,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
       <YoutubeSection
         id="performances"
         heading={t.performancesHeading}
-        videos={PERFORMANCES_NEWEST_FIRST}
+        videos={YOUTUBE_PERFORMANCES /* most-viewed first */}
         locale={locale}
         description={t.clipDescription}
         gridCls="md:grid-cols-2 lg:grid-cols-3"
@@ -291,7 +289,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
       <YoutubeSection
         id="shorts"
         heading={t.shortsHeading}
-        videos={SHORTS_NEWEST_FIRST}
+        videos={YOUTUBE_SHORTS /* most-viewed first */}
         vertical
         locale={locale}
         description={t.clipDescription}

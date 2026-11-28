@@ -22,7 +22,7 @@ const EXCLUDED = [
 ]
 
 test('youtube lists have the approved sizes', () => {
-  expect(YOUTUBE_PERFORMANCES).toHaveLength(9)
+  expect(YOUTUBE_PERFORMANCES).toHaveLength(6)
   expect(YOUTUBE_SHORTS).toHaveLength(12)
 })
 
@@ -41,9 +41,22 @@ test('uploadDate is a full UTC timestamp and duration is ISO 8601', () => {
   }
 })
 
-test('every short goes public by the 2026-12-12 ship date', () => {
-  const ship = Date.parse('2026-12-12T18:00:00Z')
-  for (const v of YOUTUBE_SHORTS) expect(Date.parse(v.uploadDate)).toBeLessThanOrEqual(ship)
+test('every listed video was already public when selected (2026-11-27)', () => {
+  const selected = Date.parse('2026-11-27T00:00:00Z')
+  for (const v of ALL) expect(Date.parse(v.uploadDate)).toBeLessThan(selected)
+})
+
+test('lists keep the approved most-viewed order', () => {
+  expect(YOUTUBE_PERFORMANCES.map((v) => v.youtubeId)).toEqual([
+    'rJC-2ytGOxk',
+    'h_rePtqVaW8',
+    'HwTO785mxsM',
+    'Vta_d3326Y4',
+    '7B-O0NZEAsU',
+    'hG_jpUssMl8',
+  ])
+  expect(YOUTUBE_SHORTS[0]!.youtubeId).toBe('Qp-NVJrSfaU')
+  expect(YOUTUBE_SHORTS.at(-1)!.youtubeId).toBe('xe778t0Nem4')
 })
 
 test('display titles are clean (no raw YouTube suffixes, typos, or emoji)', () => {
@@ -58,17 +71,15 @@ test('display titles are clean (no raw YouTube suffixes, typos, or emoji)', () =
 
 test('newestFirst sorts by uploadDate descending and is stable', () => {
   const sorted = newestFirst(YOUTUBE_SHORTS)
-  expect(sorted[0]!.youtubeId).toBe('Nrl5J8PWI1E')
-  expect(sorted.at(-1)!.youtubeId).toBe('de26RFWsTP0')
+  expect(sorted[0]!.youtubeId).toBe('xe778t0Nem4')
+  expect(sorted.at(-1)!.youtubeId).toBe('pZVQx2de3lA')
   for (let i = 1; i < sorted.length; i++) {
     expect(sorted[i - 1]!.uploadDate >= sorted[i]!.uploadDate).toBe(true)
   }
-  // Performances are all from 2026-11-06; the newest upload leads.
-  expect(newestFirst(YOUTUBE_PERFORMANCES)[0]!.youtubeId).toBe('Vta_d3326Y4')
   // Input is not mutated.
-  const oldestFirst = [...YOUTUBE_SHORTS].reverse()
-  newestFirst(oldestFirst)
-  expect(oldestFirst[0]!.youtubeId).toBe('de26RFWsTP0')
+  const copy = [...YOUTUBE_SHORTS]
+  newestFirst(copy)
+  expect(copy[0]!.youtubeId).toBe('Qp-NVJrSfaU')
 })
 
 test('youtubeVideoObject points Google at the YouTube player and thumbnail', () => {

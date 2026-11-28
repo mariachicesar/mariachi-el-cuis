@@ -19,37 +19,14 @@ export type YoutubeVideo = {
 
 const same = (t: string): Record<Locale, string> => ({ es: t, en: t })
 
-// Full-length live performances (16:9).
+// Full-length live performances (16:9), most-viewed first.
+// Views 2026-11-27: 1,141 / 1,032 / 764 / 719 / 424 / 380.
 export const YOUTUBE_PERFORMANCES: YoutubeVideo[] = [
   {
-    youtubeId: 'Vta_d3326Y4',
-    uploadDate: '2026-11-06T18:24:53Z',
-    duration: 'PT2M53S',
-    title: same('Cuando al Panteón (Cruz de Madera)'),
-  },
-  {
-    youtubeId: 'UtmMbD5jfpM',
-    uploadDate: '2026-11-06T18:24:05Z',
-    duration: 'PT2M3S',
-    title: same('Las Golondrinas'),
-  },
-  {
-    youtubeId: 'l692f5-nWGg',
-    uploadDate: '2026-11-06T18:23:40Z',
-    duration: 'PT3M7S',
-    title: same('La Barca de Oro'),
-  },
-  {
-    youtubeId: 'hG_jpUssMl8',
-    uploadDate: '2026-11-06T18:22:32Z',
-    duration: 'PT3M15S',
-    title: same('Cuando Dos Almas'),
-  },
-  {
-    youtubeId: '7B-O0NZEAsU',
-    uploadDate: '2026-11-06T18:21:34Z',
-    duration: 'PT3M9S',
-    title: same('Cual Estrella'),
+    youtubeId: 'rJC-2ytGOxk',
+    uploadDate: '2026-11-06T18:20:31Z',
+    duration: 'PT4M39S',
+    title: same('Amor Eterno'),
   },
   {
     youtubeId: 'h_rePtqVaW8',
@@ -58,98 +35,106 @@ export const YOUTUBE_PERFORMANCES: YoutubeVideo[] = [
     title: same('Cruz de Olvido'),
   },
   {
-    youtubeId: 'rJC-2ytGOxk',
-    uploadDate: '2026-11-06T18:20:31Z',
-    duration: 'PT4M39S',
-    title: same('Amor Eterno'),
-  },
-  {
     youtubeId: 'HwTO785mxsM',
     uploadDate: '2026-11-06T18:18:56Z',
     duration: 'PT3M17S',
     title: same('Nadie Es Eterno'),
   },
   {
-    youtubeId: '290OOsePAsw',
-    uploadDate: '2026-11-06T17:58:35Z',
-    duration: 'PT2M26S',
-    title: same('Hasta Donde Te Quiero'),
+    youtubeId: 'Vta_d3326Y4',
+    uploadDate: '2026-11-06T18:24:53Z',
+    duration: 'PT2M53S',
+    title: same('Cuando al Panteón (Cruz de Madera)'),
+  },
+  {
+    youtubeId: '7B-O0NZEAsU',
+    uploadDate: '2026-11-06T18:21:34Z',
+    duration: 'PT3M9S',
+    title: same('Cual Estrella'),
+  },
+  {
+    youtubeId: 'hG_jpUssMl8',
+    uploadDate: '2026-11-06T18:22:32Z',
+    duration: 'PT3M15S',
+    title: same('Cuando Dos Almas'),
   },
 ]
 
-// Vertical Shorts (9:16); uploadDate = scheduled publishAt.
+// Vertical Shorts (9:16), most-viewed first. uploadDate = scheduled publishAt
+// for scheduled Shorts, else the API publishedAt.
+// Views 2026-11-27: 1,507 down to 708.
 export const YOUTUBE_SHORTS: YoutubeVideo[] = [
   {
-    youtubeId: 'Nrl5J8PWI1E',
-    uploadDate: '2026-12-12T18:00:00Z',
-    duration: 'PT1M38S',
-    title: same('La Diferencia'),
+    youtubeId: 'Qp-NVJrSfaU',
+    uploadDate: '2026-11-13T03:00:00Z',
+    duration: 'PT29S',
+    title: same('Hasta Que Te Conocí'),
   },
   {
-    youtubeId: 'XYf3my6yv8E',
-    uploadDate: '2026-12-11T03:00:00Z',
+    youtubeId: 'PZ1xFKiNMzE',
+    uploadDate: '2026-11-14T23:00:00Z',
+    duration: 'PT30S',
+    title: same('Un Puño de Tierra'),
+  },
+  {
+    youtubeId: 'nsDyVh7FxC8',
+    uploadDate: '2026-11-19T02:00:00Z',
+    duration: 'PT45S',
+    title: same('Las Golondrinas'),
+  },
+  {
+    youtubeId: 'VddWJXnkNjQ',
+    uploadDate: '2026-11-20T02:00:00Z',
     duration: 'PT44S',
-    title: same('Puñales de Fuego'),
+    title: same('Gema'),
   },
   {
-    youtubeId: 'cjyw0uB5u8A',
-    uploadDate: '2026-12-09T03:00:00Z',
-    duration: 'PT1M43S',
-    title: same('La Loba'),
+    youtubeId: '5h2CWX0TCrw',
+    uploadDate: '2026-11-21T02:00:00Z',
+    duration: 'PT53S',
+    title: same('La Puerta Negra'),
   },
   {
-    youtubeId: 'tdFI7SqFq7M',
-    uploadDate: '2026-12-07T01:00:00Z',
-    duration: 'PT58S',
-    title: same('Caminos de Guanajuato'),
+    youtubeId: 'CeZHqqzgnvk',
+    uploadDate: '2026-11-21T18:00:00Z',
+    duration: 'PT40S',
+    title: same('Caminos de Michoacán'),
   },
   {
-    youtubeId: 't5EmuFV9nUs',
-    uploadDate: '2026-12-06T18:00:00Z',
-    duration: 'PT50S',
-    title: same('Mejor Me Voy'),
+    youtubeId: 'ZGLlBID8ScQ',
+    uploadDate: '2026-11-15T18:00:00Z',
+    duration: 'PT44S',
+    title: same('Tragos Amargos'),
   },
   {
-    youtubeId: 'wBSU2DZPspc',
-    uploadDate: '2026-12-06T01:00:00Z',
-    duration: 'PT32S',
-    title: same('Qué Chulada de Mujer'),
+    youtubeId: 'p7hV4JBGg9k',
+    uploadDate: '2026-11-11T05:43:34Z',
+    duration: 'PT44S',
+    title: same('Por las Calles de Chihuahua'),
   },
   {
-    youtubeId: 'dmuiGmzB1xM',
-    uploadDate: '2026-12-05T18:00:00Z',
-    duration: 'PT1M5S',
-    title: same('Se Me Olvidó Otra Vez'),
+    youtubeId: 'pZVQx2de3lA',
+    uploadDate: '2026-11-06T08:00:39Z',
+    duration: 'PT52S',
+    title: same('Suavecito'),
   },
   {
-    youtubeId: '37PugaeUrXk',
-    uploadDate: '2026-12-04T03:00:00Z',
-    duration: 'PT58S',
-    title: same('Cruz de Olvido'),
-  },
-  {
-    youtubeId: '36bMD0L2riI',
-    uploadDate: '2026-12-02T03:00:00Z',
+    youtubeId: 'Db0zaVkKfpE',
+    uploadDate: '2026-11-14T18:00:00Z',
     duration: 'PT48S',
-    title: same('Así Fue'),
+    title: same('Un Rinconcito en el Cielo'),
   },
   {
-    youtubeId: 'Nhb5zkiu6Xk',
-    uploadDate: '2026-11-30T01:00:00Z',
-    duration: 'PT48S',
-    title: same('El Columpio'),
-  },
-  {
-    youtubeId: 'nvYJIB8cjNE',
-    uploadDate: '2026-11-29T18:00:00Z',
+    youtubeId: 'alaFU0qaajc',
+    uploadDate: '2026-11-11T05:41:46Z',
     duration: 'PT33S',
-    title: same('Guadalajara'),
+    title: same('Cuatro Copas'),
   },
   {
-    youtubeId: 'de26RFWsTP0',
-    uploadDate: '2026-11-28T23:00:00Z',
-    duration: 'PT39S',
-    title: same('El Sinaloense'),
+    youtubeId: 'xe778t0Nem4',
+    uploadDate: '2026-11-22T18:00:00Z',
+    duration: 'PT47S',
+    title: same('El Pávido Návido'),
   },
 ]
 
