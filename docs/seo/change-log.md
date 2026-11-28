@@ -1,0 +1,137 @@
+# SEO change log
+
+Every change to a page's title, description, or content that could move Google clicks gets one
+entry here, **on the day it goes live**. Program design:
+[`docs/superpowers/specs/2026-11-27-seo-ctr-program-design.md`](../superpowers/specs/2026-11-27-seo-ctr-program-design.md).
+
+## How to use
+
+1. **Before editing a page group**, check that it has a baseline below (or add one).
+2. **Ship one batch at a time.** Don't change two page groups in the same 14 days, or the results
+   can't be told apart.
+3. **Log the batch** in the table: live date, exact paths, what changed, hypothesis, and the date to
+   check it (live date + 28 days).
+4. **To read the result**, run the read-only ads-mcp tools with the entry's live date as `change_date`:
+   - `search_console_compare_periods(business_key="el-cuis", page="/guides/mariachi-funeral-songs", change_date="YYYY-MM-DD")`
+     returns clicks, impressions, CTR and position, 28 days before vs after, for `usa` and `all`
+     countries. Trust it only when `tooEarly` is false (≥14 days after, ≥100 impressions).
+   - `analytics_get_page_city_performance(business_key="el-cuis", start_date=..., end_date=..., page="/guides/mariachi-funeral-songs")`
+     is the booking check: sessions and conversions from LA-area cities vs everywhere else.
+5. **Record the outcome** in the entry's Result column. Keep it, revert it, or try the next idea.
+
+Page paths are host-agnostic: `/en/services` matches `www.`, bare, `http` and `https` versions
+together (Google still indexes several hosts; see workstream 5). A trailing `*` means a prefix.
+
+## Entries
+
+| Live date | Batch | Pages | What changed | Hypothesis | Check on | Result |
+|---|---|---|---|---|---|---|
+| 2026-11-27 | 0: baseline | Funeral, quinceañera and occasion guides; `/services`, `/services/*`; `/mariachi/*`; home; `/media` (es + en) | Nothing. Baseline snapshot below, taken before any workstream 2-4 edit. | n/a | n/a | n/a |
+
+## Baselines
+
+### 2026-11-27: before workstreams 2-4
+
+Pulled 2026-11-27 with `search_console_compare_periods` (change_date 2026-11-25, baseline-only) and
+`analytics_get_page_city_performance`. Search Console data ends 2026-11-24 (3-day lag). Raw data:
+[`baselines/2026-11-27.json`](baselines/2026-11-27.json).
+
+Reading notes:
+- The funeral guide's impressions are recent: 4,504 of its 5,063 90-day impressions came in the last
+  28 days, so compare against the **28-day** baseline.
+- US impressions are a small share for the guides (funeral es: 267 of 4,504 in 28 d). A US-only CTR
+  change on these pages will be too noisy until volume grows; judge them on all countries first.
+- GA4 counts sessions from all channels, not just organic search.
+
+#### Search Console — per page group
+
+Before windows: **28 d = 2026-10-28..2026-11-24**, **90 d = 2026-08-27..2026-11-24**. Hosts merged (www / non-www / http). Columns: clicks | impressions | CTR | avg position.
+
+| Page | Path | 28 d USA | 28 d all | 90 d USA | 90 d all |
+|---|---|---|---|---|---|
+| Funeral guide (es) | `/guides/mariachi-funeral-songs` | 1 / 267 / 0.37% / 7.4 | 37 / 4504 / 0.82% / 6.5 | 1 / 268 / 0.37% / 7.5 | 42 / 5063 / 0.83% / 6.7 |
+| Funeral guide (en) | `/en/guides/mariachi-funeral-songs` | 0 / 38 / 0.0% / 7.3 | 4 / 556 / 0.72% / 6.9 | 0 / 43 / 0.0% / 8.0 | 7 / 775 / 0.9% / 7.1 |
+| Quinceañera guide (es) | `/guides/quinceanera-song-guide` | 0 / 7 / 0.0% / 15.3 | 3 / 273 / 1.1% / 9.4 | 0 / 7 / 0.0% / 15.3 | 3 / 371 / 0.81% / 10.0 |
+| Quinceañera guide (en) | `/en/guides/quinceanera-song-guide` | 0 / 10 / 0.0% / 3.4 | 2 / 132 / 1.52% / 7.3 | 0 / 12 / 0.0% / 5.6 | 2 / 183 / 1.09% / 7.9 |
+| Songs by occasion (es) | `/guides/best-mariachi-songs-by-occasion` | 0 / 2 / 0.0% / 11.0 | 0 / 84 / 0.0% / 8.6 | 0 / 2 / 0.0% / 11.0 | 0 / 163 / 0.0% / 12.3 |
+| Songs by occasion (en) | `/en/guides/best-mariachi-songs-by-occasion` | 0 / 50 / 0.0% / 14.5 | 6 / 379 / 1.58% / 8.7 | 1 / 77 / 1.3% / 19.9 | 10 / 613 / 1.63% / 9.6 |
+| Services (es) | `/services` | 0 / 0 / 0.0% / – | 0 / 0 / 0.0% / – | 0 / 0 / 0.0% / – | 0 / 3 / 0.0% / 8.0 |
+| Services (en) | `/en/services` | 0 / 6 / 0.0% / 12.5 | 0 / 112 / 0.0% / 4.4 | 0 / 6 / 0.0% / 12.5 | 0 / 122 / 0.0% / 4.4 |
+| Services/[occasion] (es, all) | `/services/*` | 0 / 4 / 0.0% / 9.2 | 1 / 61 / 1.64% / 12.5 | 0 / 4 / 0.0% / 9.2 | 1 / 61 / 1.64% / 12.5 |
+| Services/[occasion] (en, all) | `/en/services/*` | 0 / 21 / 0.0% / 12.2 | 0 / 57 / 0.0% / 7.7 | 0 / 21 / 0.0% / 12.2 | 0 / 57 / 0.0% / 7.7 |
+| City pages (es, all) | `/mariachi/*` | 0 / 1 / 0.0% / 11.0 | 0 / 38 / 0.0% / 5.8 | 0 / 5 / 0.0% / 36.4 | 0 / 85 / 0.0% / 8.9 |
+| City pages (en, all) | `/en/mariachi/*` | 0 / 12 / 0.0% / 11.1 | 2 / 105 / 1.9% / 5.5 | 0 / 15 / 0.0% / 12.5 | 6 / 255 / 2.35% / 7.0 |
+| Home (es) | `/` | 1 / 16 / 6.25% / 14.6 | 3 / 60 / 5.0% / 8.2 | 1 / 25 / 4.0% / 19.7 | 11 / 157 / 7.01% / 7.4 |
+| Home (en) | `/en` | 1 / 7 / 14.29% / 5.6 | 9 / 52 / 17.31% / 8.1 | 1 / 7 / 14.29% / 5.6 | 19 / 105 / 18.1% / 5.3 |
+| Media (es) | `/media` | 0 / 0 / 0.0% / – | 0 / 0 / 0.0% / – | 0 / 0 / 0.0% / – | 0 / 0 / 0.0% / – |
+| Media (en) | `/en/media` | 0 / 3 / 0.0% / 1.7 | 0 / 7 / 0.0% / 2.4 | 0 / 3 / 0.0% / 1.7 | 0 / 9 / 0.0% / 3.8 |
+
+Cell format: clicks / impressions / CTR / position.
+
+#### Search Console — individual service and city pages (90 d)
+
+| Page | USA | All countries |
+|---|---|---|
+| `/en/mariachi/los-angeles` | 0 / 11 / 0.0% / 16.5 | 2 / 113 / 1.77% / 7.0 |
+| `/en/mariachi/east-los-angeles` | 0 / 4 / 0.0% / 1.5 | 1 / 68 / 1.47% / 6.2 |
+| `/services/serenata` | 0 / 4 / 0.0% / 9.2 | 1 / 60 / 1.67% / 11.1 |
+| `/en/services/serenata` | 0 / 20 / 0.0% / 12.8 | 0 / 52 / 0.0% / 8.0 |
+| `/mariachi/hollywood` | 0 / 3 / 0.0% / 26.0 | 0 / 31 / 0.0% / 8.5 |
+| `/en/mariachi/hollywood` | 0 / 0 / – / – | 0 / 23 / 0.0% / 10.0 |
+| `/en/mariachi/south-gate` | 0 / 0 / – / – | 0 / 19 / 0.0% / 7.0 |
+| `/mariachi/south-gate` | 0 / 0 / – / – | 0 / 14 / 0.0% / 5.6 |
+| `/mariachi/los-angeles` | 0 / 1 / 0.0% / 45.0 | 0 / 8 / 0.0% / 11.1 |
+| `/en/mariachi/boyle-heights` | 0 / 0 / – / – | 1 / 8 / 12.5% / 6.8 |
+| `/mariachi/pasadena` | 0 / 0 / – / – | 0 / 6 / 0.0% / 6.5 |
+| `/en/mariachi/lynwood` | 0 / 0 / – / – | 0 / 6 / 0.0% / 8.2 |
+| `/en/services/quinceanera` | 0 / 1 / 0.0% / 1.0 | 0 / 5 / 0.0% / 4.2 |
+| `/mariachi/altadena` | 0 / 0 / – / – | 0 / 5 / 0.0% / 7.0 |
+| `/mariachi/beverly-hills` | 0 / 0 / – / – | 0 / 5 / 0.0% / 10.6 |
+| `/mariachi/norwalk` | 0 / 0 / – / – | 0 / 5 / 0.0% / 9.6 |
+| `/en/mariachi/maywood` | 0 / 0 / – / – | 1 / 4 / 25.0% / 4.2 |
+| `/en/mariachi/pico-rivera` | 0 / 0 / – / – | 0 / 4 / 0.0% / 8.8 |
+| `/mariachi/downey` | 0 / 0 / – / – | 0 / 3 / 0.0% / 9.0 |
+| `/mariachi/boyle-heights` | 0 / 0 / – / – | 0 / 2 / 0.0% / 4.5 |
+| `/mariachi/lynwood` | 0 / 0 / – / – | 0 / 2 / 0.0% / 17.0 |
+| `/en/mariachi/huntington-park` | 0 / 0 / – / – | 0 / 2 / 0.0% / 4.0 |
+| `/en/mariachi/bell-gardens` | 0 / 0 / – / – | 0 / 2 / 0.0% / 4.0 |
+| `/en/mariachi/whittier` | 0 / 0 / – / – | 0 / 2 / 0.0% / 8.5 |
+| `/services/quinceanera` | 0 / 0 / – / – | 0 / 1 / 0.0% / 96.0 |
+| `/mariachi/west-hollywood` | 0 / 1 / 0.0% / 59.0 | 0 / 1 / 0.0% / 59.0 |
+| `/mariachi/east-los-angeles` | 0 / 0 / – / – | 0 / 1 / 0.0% / 6.0 |
+| `/mariachi/montebello` | 0 / 0 / – / – | 0 / 1 / 0.0% / 9.0 |
+| `/mariachi/whittier` | 0 / 0 / – / – | 0 / 1 / 0.0% / 7.0 |
+| `/en/mariachi/downey` | 0 / 0 / – / – | 1 / 1 / 100.0% / 1.0 |
+| `/en/mariachi/bell` | 0 / 0 / – / – | 0 / 1 / 0.0% / 8.0 |
+| `/en/mariachi/cudahy` | 0 / 0 / – / – | 0 / 1 / 0.0% / 9.0 |
+| `/en/mariachi/commerce` | 0 / 0 / – / – | 0 / 1 / 0.0% / 3.0 |
+
+Per-URL rows summed across hosts; position is impression-weighted. Pages with zero impressions are omitted.
+
+#### GA4 — sessions and conversions by landing page (LA-area vs all)
+
+LA-area = Los Angeles, Beverly Hills, Whittier, Downey, Pasadena, La Habra, Altadena, West Hollywood, Hollywood, Santa Monica, Compton (GA4 `city`). Metric `conversions`, dimension `landingPage`, all channels (not organic-only).
+
+| Page | Path | 28 d all (sess / conv) | 28 d LA-area | 90 d all | 90 d LA-area |
+|---|---|---|---|---|---|
+| Funeral guide (es) | `/guides/mariachi-funeral-songs` | 67 / 0 | 2 / 0 | 78 / 0 | 3 / 0 |
+| Funeral guide (en) | `/en/guides/mariachi-funeral-songs` | 11 / 0 | 1 / 0 | 14 / 0 | 2 / 0 |
+| Quinceañera guide (es) | `/guides/quinceanera-song-guide` | 8 / 0 | 1 / 0 | 8 / 0 | 1 / 0 |
+| Quinceañera guide (en) | `/en/guides/quinceanera-song-guide` | 4 / 0 | 0 / 0 | 4 / 0 | 0 / 0 |
+| Songs by occasion (es) | `/guides/best-mariachi-songs-by-occasion` | 6 / 0 | 0 / 0 | 8 / 0 | 1 / 0 |
+| Songs by occasion (en) | `/en/guides/best-mariachi-songs-by-occasion` | 9 / 0 | 1 / 0 | 20 / 0 | 2 / 0 |
+| Services (es) | `/services` | 1 / 0 | 0 / 0 | 6 / 0 | 0 / 0 |
+| Services (en) | `/en/services` | 2 / 0 | 0 / 0 | 3 / 0 | 1 / 0 |
+| Services/[occasion] (es, all) | `/services/*` | 5 / 1 | 0 / 0 | 5 / 1 | 0 / 0 |
+| Services/[occasion] (en, all) | `/en/services/*` | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| City pages (es, all) | `/mariachi/*` | 4 / 0 | 0 / 0 | 4 / 0 | 0 / 0 |
+| City pages (en, all) | `/en/mariachi/*` | 2 / 0 | 0 / 0 | 5 / 0 | 2 / 0 |
+| Home (es) | `/` | 38 / 0 | 12 / 0 | 351 / 3 | 112 / 2 |
+| Home (en) | `/en` | 15 / 0 | 3 / 0 | 25 / 0 | 6 / 0 |
+| Media (es) | `/media` | 87 / 4 | 39 / 1 | 172 / 6 | 69 / 1 |
+| Media (en) | `/en/media` | 7 / 0 | 2 / 0 | 10 / 0 | 2 / 0 |
+| Book (reference) | `/book` | 31 / 2 | 11 / 2 | 349 / 21 | 195 / 13 |
+| Book en (reference) | `/en/book` | 50 / 3 | 18 / 1 | 58 / 3 | 25 / 1 |
+| **Site total 28 d** | | 423 / 13 | 108 / 6 | | |
+| **Site total 90 d** | | 1271 / 37 | 468 / 19 | | |
+
