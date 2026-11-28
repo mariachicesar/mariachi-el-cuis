@@ -6,7 +6,13 @@ import { Section } from '@/components/ui/section'
 import { siteConfig } from '@/lib/config/site'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
 import { alternatesFor } from '@/lib/i18n/paths'
-import { breadcrumb, videoObject } from '@/lib/seo/jsonld'
+import { breadcrumb, videoObject, youtubeVideoObject } from '@/lib/seo/jsonld'
+import {
+  YOUTUBE_PERFORMANCES,
+  YOUTUBE_SHORTS,
+  newestFirst,
+  type YoutubeVideo,
+} from '@/lib/data/youtube-videos'
 import { buildMetadata } from '@/lib/seo/metadata'
 
 export const dynamicParams = false
@@ -139,7 +145,9 @@ const MEDIA: {
 
 // Newest first. Array.prototype.sort is stable, so clips sharing an
 // uploadDate keep their order in MEDIA.
-const MEDIA_NEWEST_FIRST = [...MEDIA].sort((a, b) => b.uploadDate.localeCompare(a.uploadDate))
+const MEDIA_NEWEST_FIRST = newestFirst(MEDIA)
+const PERFORMANCES_NEWEST_FIRST = newestFirst(YOUTUBE_PERFORMANCES)
+const SHORTS_NEWEST_FIRST = newestFirst(YOUTUBE_SHORTS)
 
 const COPY = {
   es: {
@@ -148,6 +156,8 @@ const COPY = {
       'Videos en vivo de Mariachi El Cuis: rancheras, boleros, huapangos y sones grabados en bodas, quinceañeras y serenatas en el Condado de Los Ángeles.',
     intro:
       'Mira a Mariachi El Cuis en vivo: rancheras, boleros, huapangos y sones de nuestro repertorio, grabados en presentaciones reales en Los Ángeles. Así sonamos en bodas, quinceañeras, misas, serenatas y eventos corporativos en todo el Condado de Los Ángeles — y en tu evento tocamos lo que el público pida.',
+    performancesHeading: 'Canciones completas',
+    shortsHeading: 'Shorts',
     videosHeading: 'Presentaciones en vivo',
     clipDescription:
       'Mariachi El Cuis en vivo. Mariachi con base en Los Ángeles (90011) para bodas, quinceañeras, serenatas y eventos en el Condado de Los Ángeles.',
@@ -164,6 +174,8 @@ const COPY = {
       'Live videos of Mariachi El Cuis: rancheras, boleros, huapangos, and sones recorded at weddings, quinceañeras, and serenatas across Los Angeles County.',
     intro:
       'Watch Mariachi El Cuis live: rancheras, boleros, huapangos, and sones from our repertoire, recorded at real performances in Los Angeles. This is how we sound at weddings, quinceañeras, masses, serenatas, and corporate events across Los Angeles County — and at your event we play what the audience requests.',
+    performancesHeading: 'Full songs',
+    shortsHeading: 'Shorts',
     videosHeading: 'Live performances',
     clipDescription:
       'Mariachi El Cuis performing live. Los Angeles (90011) mariachi for weddings, quinceañeras, serenatas, and events across Los Angeles County.',
@@ -191,6 +203,55 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 const linkCls =
   'inline-flex items-center gap-2 text-sm font-medium text-burnished-gold underline underline-offset-4 hover:no-underline'
 const iconCls = 'h-4 w-4'
+const h2Cls = 'mb-6 font-display text-2xl text-burnished-gold md:text-3xl'
+const h3Cls = 'mt-3 font-display text-lg text-crema-white'
+
+function YoutubeSection({
+  id,
+  heading,
+  videos,
+  vertical,
+  locale,
+  description,
+  gridCls,
+}: {
+  id: string
+  heading: string
+  videos: YoutubeVideo[]
+  vertical?: boolean
+  locale: Locale
+  description: string
+  gridCls: string
+}) {
+  const headingId = `${id}-heading`
+  return (
+    <Section>
+      {videos.map((v) => (
+        <JsonLd
+          key={`jsonld-${v.youtubeId}`}
+          data={youtubeVideoObject({
+            youtubeId: v.youtubeId,
+            name: v.title[locale],
+            description,
+            uploadDate: v.uploadDate,
+            duration: v.duration,
+          })}
+        />
+      ))}
+      <h2 id={headingId} className={h2Cls}>
+        {heading}
+      </h2>
+      <ul aria-labelledby={headingId} className={`grid gap-6 ${gridCls}`}>
+        {videos.map((v) => (
+          <li key={v.youtubeId}>
+            <VideoFacade youtubeId={v.youtubeId} title={v.title[locale]} vertical={vertical} />
+            <h3 className={h3Cls}>{v.title[locale]}</h3>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
 
 export default async function MediaPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
@@ -219,6 +280,24 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
         <p className="mt-4 max-w-2xl text-on-surface-variant">{t.intro}</p>
       </Section>
 
+      <YoutubeSection
+        id="performances"
+        heading={t.performancesHeading}
+        videos={PERFORMANCES_NEWEST_FIRST}
+        locale={locale}
+        description={t.clipDescription}
+        gridCls="md:grid-cols-2 lg:grid-cols-3"
+      />
+      <YoutubeSection
+        id="shorts"
+        heading={t.shortsHeading}
+        videos={SHORTS_NEWEST_FIRST}
+        vertical
+        locale={locale}
+        description={t.clipDescription}
+        gridCls="grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+      />
+
       <Section>
         {MEDIA.length > 0 ? (
           <>
@@ -236,10 +315,16 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                 })}
               />
             ))}
-            <h2 className="mb-6 font-display text-2xl text-burnished-gold md:text-3xl">
+            <h2
+              id="clips-heading"
+              className="mb-6 font-display text-2xl text-burnished-gold md:text-3xl"
+            >
               {t.videosHeading}
             </h2>
-            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <ul
+              aria-labelledby="clips-heading"
+              className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+            >
               {MEDIA_NEWEST_FIRST.map((item) => (
                 <li key={item.id}>
                   <VideoFacade

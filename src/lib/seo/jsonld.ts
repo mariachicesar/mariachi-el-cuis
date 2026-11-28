@@ -199,6 +199,31 @@ export function videoObject(opts: {
   }
 }
 
+// A video hosted on YouTube and embedded on our page. Google needs either
+// contentUrl or embedUrl; we don't host the file, so only the YouTube player
+// URL, watch URL, and YouTube's own thumbnail are given.
+export function youtubeVideoObject(opts: {
+  youtubeId: string
+  name: string
+  description: string
+  uploadDate: string
+  duration: string
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: opts.name,
+    description: opts.description,
+    thumbnailUrl: `https://i.ytimg.com/vi/${opts.youtubeId}/hqdefault.jpg`,
+    embedUrl: `https://www.youtube.com/embed/${opts.youtubeId}`,
+    url: `https://www.youtube.com/watch?v=${opts.youtubeId}`,
+    uploadDate: opts.uploadDate,
+    duration: opts.duration,
+    inLanguage: 'es',
+    creator: ORG,
+  }
+}
+
 export function musicEvent(opts: {
   name: string
   description: string
