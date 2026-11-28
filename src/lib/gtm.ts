@@ -70,6 +70,25 @@ export function metaTrack(event: string, { timeoutMs = 10_000, intervalMs = 250 
   return () => clearTimeout(timer)
 }
 
+// True the first time a conversion is claimed in this browser tab session,
+// false on a reload or Back to the same success page. GA4 only de-duplicates
+// `purchase` events, so without this every reload counts as another lead.
+// The key includes Stripe's `session_id` query param when present, so a second
+// real deposit in the same tab still counts. If storage is unavailable
+// (private mode, blocked), it fails open and the conversion fires.
+export function claimConversionOnce(event: string, search: string): boolean {
+  const stripeSession = new URLSearchParams(search).get('session_id') ?? ''
+  const key = `conversion-sent:${event}:${stripeSession}`
+  try {
+    const storage = window.sessionStorage
+    if (storage.getItem(key)) return false
+    storage.setItem(key, '1')
+  } catch {
+    // Storage unavailable: fire rather than lose the conversion.
+  }
+  return true
+}
+
 // Fires one success page's conversion tracking:
 // - `event` onto the dataLayer, where GTM's Meta tags listen.
 // - `event` to GA4 by name. Google Ads imports GA4 key events by name, so each

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { gtagEvent, metaTrack, pushDataLayerEvent, trackConversion } from './gtm'
+import {
+  claimConversionOnce,
+  gtagEvent,
+  metaTrack,
+  pushDataLayerEvent,
+  trackConversion,
+} from './gtm'
 
 type TestWindow = { dataLayer?: unknown[]; gtag?: unknown; fbq?: unknown }
 
@@ -80,5 +86,50 @@ describe('analytics helpers', () => {
     expect(fbq).not.toHaveBeenCalled()
     trackConversion({ event: 'booking_confirmed', leadSource: 'booking_deposit', metaLead: true })
     expect(fbq).toHaveBeenCalledWith('track', 'Lead')
+  })
+})
+
+describe('claimConversionOnce', () => {
+  function memoryStorage() {
+    const data = new Map<string, string>()
+    return {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+    }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('claims a conversion the first time and refuses it on reload', () => {
+    vi.stubGlobal('window', { sessionStorage: memoryStorage() })
+    expect(claimConversionOnce('estimate_sent', '')).toBe(true)
+    expect(claimConversionOnce('estimate_sent', '')).toBe(false)
+  })
+
+  it('keeps different events independent', () => {
+    vi.stubGlobal('window', { sessionStorage: memoryStorage() })
+    expect(claimConversionOnce('estimate_sent', '')).toBe(true)
+    expect(claimConversionOnce('booking_confirmed', '')).toBe(true)
+  })
+
+  it('counts each Stripe checkout session once', () => {
+    vi.stubGlobal('window', { sessionStorage: memoryStorage() })
+    expect(claimConversionOnce('booking_confirmed', '?session_id=cs_a')).toBe(true)
+    expect(claimConversionOnce('booking_confirmed', '?session_id=cs_a')).toBe(false)
+    expect(claimConversionOnce('booking_confirmed', '?session_id=cs_b')).toBe(true)
+  })
+
+  it('fails open when sessionStorage is unavailable', () => {
+    const blocked = {}
+    Object.defineProperty(blocked, 'sessionStorage', {
+      get() {
+        throw new Error('SecurityError')
+      },
+    })
+    vi.stubGlobal('window', blocked)
+    expect(claimConversionOnce('estimate_sent', '')).toBe(true)
+    expect(claimConversionOnce('estimate_sent', '')).toBe(true)
   })
 })
