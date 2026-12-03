@@ -11,7 +11,7 @@
         "http://localhost:3000/guides/mariachi-cost-los-angeles"
       ],
       "numberOfRuns": 3,
-      "settings": { "preset": "desktop" }
+      "settings": { "preset": "desktop", "blockedUrlPatterns": ["*googletagmanager.com*"] }
     },
     "assert": {
       "assertions": {

@@ -1,3 +1,4 @@
+import '@/lib/zod-config'
 import { z } from 'zod'
 
 // NOTE: zod v4 deprecated `z.string().email()` in favor of the top-level
