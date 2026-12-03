@@ -23,7 +23,7 @@ test('home: metadata, h1, json-ld, a11y', async ({ page }) => {
 
 test('home hero shows the real group photo', async ({ page }) => {
   await page.goto('/')
-  const hero = page.locator('section img[src*="cuarteto-mariachi"]')
+  const hero = page.locator('section img[src*="mariachi-el-cuis-group"]')
   await expect(hero).toHaveCount(1)
 })
 
