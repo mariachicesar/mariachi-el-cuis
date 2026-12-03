@@ -43,3 +43,19 @@ test('home links to key routes', async ({ page }) => {
   }
   await expect(page.locator('a[href^="/mariachi/"]').first()).toBeVisible()
 })
+
+test('home shows real Google reviews with a link to the source', async ({ page }) => {
+  await page.goto('/')
+  const reviews = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Lo que dicen nuestros clientes' }),
+  })
+  await expect(reviews.locator('figure')).toHaveCount(3)
+  await expect(reviews.getByText(/en Google · \d+ reseñas/)).toBeVisible()
+  await expect(reviews.getByRole('link', { name: 'Ver todas las reseñas en Google' })).toHaveAttribute(
+    'href',
+    /maps\.app\.goo\.gl/,
+  )
+  // Ratings copied from Google must not be marked up as our own structured data.
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents()
+  expect(ld.join('')).not.toContain('aggregateRating')
+})

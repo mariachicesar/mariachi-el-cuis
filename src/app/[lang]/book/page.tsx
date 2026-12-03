@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Check, ChevronDown, MailX, MessageCircle, Phone, ShieldCheck, Zap } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { BookingWizard } from '@/components/booking/booking-wizard'
+import { ReviewsSection } from '@/components/reviews/reviews-section'
 import { buttonClasses } from '@/components/ui/button'
 import { JsonLd } from '@/components/ui/json-ld'
 import { Section } from '@/components/ui/section'
@@ -189,6 +190,9 @@ export default async function BookPage({ params }: { params: Promise<{ lang: str
           </div>
         </div>
       </section>
+
+      {/* Different reviews than the home page (offset 3). */}
+      <ReviewsSection locale={locale} offset={3} className="border-t border-charcoal-border" />
 
       <Section className="border-t border-charcoal-border bg-surface-container-lowest">
         <h2 className="font-display text-2xl text-burnished-gold md:text-3xl">{p.faqHeading}</h2>

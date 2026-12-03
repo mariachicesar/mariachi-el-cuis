@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { CtaBand } from '@/components/home/cta-band'
+import { ReviewsSection } from '@/components/reviews/reviews-section'
 import { JsonLd } from '@/components/ui/json-ld'
 import { Section } from '@/components/ui/section'
 import { CITIES, cityDistanceMi, getCity, type City } from '@/lib/data/cities'
@@ -102,6 +103,8 @@ export default async function CityPage({
 
   const faqVisible = FAQ.slice(0, 5)
   const siblings = siblingCities(c)
+  // Rotate the reviews by city so neighbouring city pages don't all show the same three.
+  const reviewOffset = CITIES.findIndex((city) => city.slug === c.slug)
 
   return (
     <main id="main">
@@ -148,7 +151,9 @@ export default async function CityPage({
         </ul>
       </Section>
 
-      <Section>
+      <ReviewsSection locale={locale} offset={reviewOffset} />
+
+      <Section className="border-t border-charcoal-border">
         <h2 className="font-display text-2xl text-burnished-gold md:text-3xl">{t.faqHeading}</h2>
         <dl className="mt-8 max-w-3xl space-y-6">
           {faqVisible.map((item) => (
