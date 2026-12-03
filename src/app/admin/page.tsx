@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import { getAddressSuggestionsAction } from '@/app/actions/address-suggestions'
 import { effectDelayMs } from '@/components/booking/schedule'
+import { LEAD_SOURCES, LEAD_SOURCE_LABELS } from '@/lib/lead-source'
 import { sendAgreementAction, sendPaymentLinkAction, type AdminActionState } from './actions'
 
 const initialState: AdminActionState = { ok: false }
@@ -309,6 +310,22 @@ export default function AdminBookingPage() {
           <select style={inputStyle} name="locale" defaultValue="es" required>
             <option value="es">Español</option>
             <option value="en">English</option>
+          </select>
+        </label>
+
+        {/* Owner-only. Saved to the calendar event for the marketing report;
+            never shown to the customer. No default, so it must be chosen. */}
+        <label style={labelStyle}>
+          How did they find us?
+          <select style={inputStyle} name="leadSource" defaultValue="" required>
+            <option value="" disabled>
+              Choose one…
+            </option>
+            {LEAD_SOURCES.map((source) => (
+              <option key={source} value={source}>
+                {LEAD_SOURCE_LABELS[source]}
+              </option>
+            ))}
           </select>
         </label>
 

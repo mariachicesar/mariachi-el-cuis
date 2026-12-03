@@ -174,3 +174,48 @@ test('returns an email field error when the email is malformed', async () => {
     fieldErrors: expect.objectContaining({ email: expect.any(Array) }),
   })
 })
+
+async function mockOkBooking() {
+  const { geocodeAddress } = await import('@/lib/geo/geocode')
+  const { checkSlot } = await import('@/lib/scheduling/check-slot')
+  const { createHoldEvent } = await import('@/lib/calendar/google')
+  const { createDepositCheckoutSession } = await import('@/lib/payments/stripe')
+  vi.mocked(geocodeAddress).mockResolvedValue({
+    lat: 34.0074,
+    lng: -118.2587,
+    county: 'Los Angeles County',
+    state: 'CA',
+  })
+  vi.mocked(checkSlot).mockResolvedValue({ available: true })
+  vi.mocked(createHoldEvent).mockResolvedValue('evt-1')
+  vi.mocked(createDepositCheckoutSession).mockResolvedValue({
+    url: 'https://checkout.stripe.com/session-1',
+  })
+  return { createHoldEvent, createDepositCheckoutSession }
+}
+
+test('carries the wizard lead source into the hold event and the Stripe metadata', async () => {
+  const { createHoldEvent, createDepositCheckoutSession } = await mockOkBooking()
+  const { startCheckoutAction } = await import('./booking')
+  await expect(
+    startCheckoutAction({ ok: false }, formData({ ...validFields, leadSource: 'google_ads' })),
+  ).rejects.toThrow('NEXT_REDIRECT')
+
+  const hold = vi.mocked(createHoldEvent).mock.calls[0]![0]!
+  expect(hold.description.split('\n')).toContain('Lead source: google_ads')
+  expect(vi.mocked(createDepositCheckoutSession).mock.calls[0]![0]!.metadata.leadSource).toBe('google_ads')
+})
+
+test.each([
+  ['a missing field', undefined],
+  ['an owner-only value', 'repeat'],
+  ['an unknown value', 'tiktok'],
+])('records the lead source as other for %s', async (_name, leadSource) => {
+  const { createHoldEvent, createDepositCheckoutSession } = await mockOkBooking()
+  const { startCheckoutAction } = await import('./booking')
+  const fields = leadSource === undefined ? validFields : { ...validFields, leadSource }
+  await expect(startCheckoutAction({ ok: false }, formData(fields))).rejects.toThrow('NEXT_REDIRECT')
+
+  expect(vi.mocked(createDepositCheckoutSession).mock.calls[0]![0]!.metadata.leadSource).toBe('other')
+  expect(vi.mocked(createHoldEvent).mock.calls[0]![0]!.description).toContain('\nLead source: other')
+})

@@ -12,6 +12,7 @@ import { createDepositCheckoutSession } from '@/lib/payments/stripe'
 import { CONTRACT_VERSION } from '@/lib/contract/terms'
 import { siteConfig } from '@/lib/config/site'
 import { env, features } from '@/lib/env'
+import { AUTO_LEAD_SOURCES, withLeadSourceLine } from '@/lib/lead-source'
 
 const inputSchema = z.object({
   eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -25,6 +26,10 @@ const inputSchema = z.object({
   agreed: z.literal('on'),
   signatureName: z.string().trim().min(2).max(100),
   locale: z.enum(['es', 'en']),
+  // Set by the wizard from the visitor's landing (ad click, Facebook, Google).
+  // It comes from the browser, so only the automatic values are accepted and
+  // anything else, including a missing field, is recorded as `other`.
+  leadSource: z.enum(AUTO_LEAD_SOURCES).catch('other'),
 })
 
 export type StartCheckoutState = {
@@ -55,6 +60,7 @@ export async function startCheckoutAction(
     agreed: formData.get('agreed'),
     signatureName: formData.get('signatureName'),
     locale: formData.get('locale'),
+    leadSource: formData.get('leadSource'),
   })
   if (!parsed.success) {
     return { ok: false, error: 'validation', fieldErrors: z.flattenError(parsed.error).fieldErrors }
@@ -99,7 +105,10 @@ export async function startCheckoutAction(
 
     calendarEventId = await createHoldEvent({
       summary: `HOLD — awaiting deposit — ${parsed.data.name}`,
-      description: `Package: ${parsed.data.packageType}\nHours: ${quote.enforcedHours}\nAddress: ${parsed.data.address}\nPhone: ${parsed.data.phone}`,
+      description: withLeadSourceLine(
+        `Package: ${parsed.data.packageType}\nHours: ${quote.enforcedHours}\nAddress: ${parsed.data.address}\nPhone: ${parsed.data.phone}`,
+        parsed.data.leadSource,
+      ),
       location: parsed.data.address,
       startUtc: eventStartUtc,
       endUtc: eventEndUtc,
@@ -129,6 +138,8 @@ export async function startCheckoutAction(
       signatureName: parsed.data.signatureName,
       signedAt: new Date().toISOString(),
       locale: parsed.data.locale,
+      // Carried to the Stripe webhook, which writes it into the confirmed event.
+      leadSource: parsed.data.leadSource,
     },
   })
 

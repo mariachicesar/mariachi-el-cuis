@@ -12,6 +12,7 @@ import { BookingConfirmedEmail } from '@/emails/booking-confirmed'
 import { PaymentLinkEmail } from '@/emails/payment-link'
 import { siteConfig } from '@/lib/config/site'
 import { env, features } from '@/lib/env'
+import { LEAD_SOURCES, withLeadSourceLine } from '@/lib/lead-source'
 
 // Unset form fields arrive as null/'' — treat both as missing rather than letting z.coerce turn them into 0.
 const optionalMoney = z.preprocess(
@@ -35,6 +36,9 @@ const inputSchema = z
     balanceDue: z.coerce.number().min(0),
     signatureName: z.string().trim().min(2).max(100),
     locale: z.enum(['es', 'en']),
+    // How the customer found us. Owner-only: it goes to the calendar event (and
+    // Stripe metadata), never into the agreement or the customer's emails.
+    leadSource: z.enum(LEAD_SOURCES),
   })
   .refine((d) => d.packageType !== 'hourly' || d.hourlyRate !== undefined, {
     path: ['hourlyRate'],
@@ -76,6 +80,7 @@ function parse(formData: FormData) {
     balanceDue: formData.get('balanceDue'),
     signatureName: formData.get('signatureName'),
     locale: formData.get('locale'),
+    leadSource: formData.get('leadSource'),
   })
 }
 
@@ -98,7 +103,10 @@ export async function sendAgreementAction(
     const endUtc = new Date(startUtc.getTime() + d.durationHours * 60 * 60 * 1000)
     calendarEventId = await createHoldEvent({
       summary: `Booking confirmed — ${d.name}`,
-      description: `Package: ${d.packageType}\nHours: ${d.durationHours}\n${priceLines(d)}\nAddress: ${d.address}\nPhone: ${d.phone}\nDeposit paid: $${d.deposit}\nBalance due: $${d.balanceDue}\nBooked by phone, signed by ${d.signatureName}`,
+      description: withLeadSourceLine(
+        `Package: ${d.packageType}\nHours: ${d.durationHours}\n${priceLines(d)}\nAddress: ${d.address}\nPhone: ${d.phone}\nDeposit paid: $${d.deposit}\nBalance due: $${d.balanceDue}\nBooked by phone, signed by ${d.signatureName}`,
+        d.leadSource,
+      ),
       location: d.address,
       startUtc,
       endUtc,
@@ -185,7 +193,10 @@ export async function sendPaymentLinkAction(
     const endUtc = new Date(startUtc.getTime() + d.durationHours * 60 * 60 * 1000)
     calendarEventId = await createHoldEvent({
       summary: `HOLD — awaiting deposit — ${d.name}`,
-      description: `Package: ${d.packageType}\nHours: ${d.durationHours}\n${priceLines(d)}\nDeposit due: $${d.deposit}\nAddress: ${d.address}\nPhone: ${d.phone}\nBooked by phone`,
+      description: withLeadSourceLine(
+        `Package: ${d.packageType}\nHours: ${d.durationHours}\n${priceLines(d)}\nDeposit due: $${d.deposit}\nAddress: ${d.address}\nPhone: ${d.phone}\nBooked by phone`,
+        d.leadSource,
+      ),
       location: d.address,
       startUtc,
       endUtc,
@@ -217,6 +228,8 @@ export async function sendPaymentLinkAction(
       signatureName: d.signatureName,
       signedAt: new Date().toISOString(),
       locale: d.locale,
+      // Carried to the Stripe webhook, which writes it into the confirmed event.
+      leadSource: d.leadSource,
     },
   })
 

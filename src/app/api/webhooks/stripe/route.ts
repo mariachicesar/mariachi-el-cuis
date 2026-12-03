@@ -10,6 +10,7 @@ import type { ContractBooking } from '@/lib/contract/terms'
 import { siteConfig } from '@/lib/config/site'
 import { env, features } from '@/lib/env'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
+import { withLeadSourceLine } from '@/lib/lead-source'
 import { verifyStripeWebhook } from '@/lib/payments/stripe'
 
 export const runtime = 'nodejs'
@@ -40,7 +41,12 @@ export async function POST(req: Request): Promise<Response> {
       try {
         const result = await confirmEvent(m.calendarEventId, {
           summary: `Booking confirmed — ${m.name}`,
-          description: `Package: ${m.packageType}\nHours: ${m.enforcedHours}\nAddress: ${m.address}\nPhone: ${m.phone || '—'}\nDeposit paid: $${m.deposit}\nBalance due: $${m.balanceDue}${contractLine}`,
+          // The lead source line is omitted when the metadata has none
+          // (checkout sessions created before the field existed).
+          description: withLeadSourceLine(
+            `Package: ${m.packageType}\nHours: ${m.enforcedHours}\nAddress: ${m.address}\nPhone: ${m.phone || '—'}\nDeposit paid: $${m.deposit}\nBalance due: $${m.balanceDue}${contractLine}`,
+            m.leadSource,
+          ),
         })
         alreadyConfirmed = result.alreadyConfirmed
       } catch (error) {
