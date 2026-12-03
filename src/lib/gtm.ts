@@ -89,6 +89,16 @@ export function claimConversionOnce(event: string, search: string): boolean {
   return true
 }
 
+// True when the URL carries a Stripe Checkout session id, as Stripe's redirect
+// to /book/success always does (`?session_id=cs_live_...` or `cs_test_...`).
+// Bots and crawlers that open the bare success URL don't have one, so without
+// this check every crawl counted as a booking (Dec 2, 2026: 26 fake
+// booking_confirmed from data-center traffic).
+export function hasStripeCheckoutSession(search: string): boolean {
+  const sessionId = new URLSearchParams(search).get('session_id') ?? ''
+  return /^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)
+}
+
 // Fires one success page's conversion tracking:
 // - `event` onto the dataLayer, where GTM's Meta tags listen.
 // - `event` to GA4 by name. Google Ads imports GA4 key events by name, so each
