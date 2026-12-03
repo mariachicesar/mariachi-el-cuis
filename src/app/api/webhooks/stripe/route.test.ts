@@ -204,3 +204,64 @@ test('unsigned bookings (no signature metadata) skip PDF generation', async () =
   expect(buildAgreementPdf).not.toHaveBeenCalled()
   expect(send).toHaveBeenCalledTimes(2)
 })
+
+test('checkout.session.completed writes the lead source line into the confirmed event', async () => {
+  verifyStripeWebhook.mockReturnValue(completedEvent({ ...SIGNED_METADATA, leadSource: 'google_ads' }))
+  confirmEvent.mockResolvedValue({ alreadyConfirmed: false })
+  buildAgreementPdf.mockResolvedValue(Buffer.from('pdf'))
+  send.mockResolvedValue({})
+
+  const { POST } = await import('./route')
+  const res = await POST(request('{}'))
+
+  expect(res.status).toBe(200)
+  const details = confirmEvent.mock.calls[0]![1]
+  expect(details.description.split('\n')).toContain('Lead source: google_ads')
+  // Existing lines are still there.
+  expect(details.description).toContain('Deposit paid: $50')
+  expect(details.description).toContain('Contract v2026-09-15 signed by Test Customer')
+})
+
+test('the lead source reaches the owner email but never the customer email', async () => {
+  verifyStripeWebhook.mockReturnValue(completedEvent({ ...SIGNED_METADATA, leadSource: 'google_ads' }))
+  confirmEvent.mockResolvedValue({ alreadyConfirmed: false })
+  buildAgreementPdf.mockResolvedValue(Buffer.from('pdf'))
+  send.mockResolvedValue({})
+
+  const { POST } = await import('./route')
+  await POST(request('{}'))
+
+  const customer = send.mock.calls.find((c) => c[0].to === 'customer@example.com')![0]
+  const owner = send.mock.calls.find((c) => c[0].to === 'booking@mariachielcuis.com')![0]
+  expect(customer.html).not.toMatch(/lead source|google_ads|Google ad/i)
+  expect(owner.html).toContain('Google ad')
+  expect(JSON.stringify(buildAgreementPdf.mock.calls[0]![0])).not.toMatch(/leadSource|google_ads/)
+})
+
+test('metadata with no lead source (older sessions) confirms without the line', async () => {
+  verifyStripeWebhook.mockReturnValue(completedEvent(SIGNED_METADATA))
+  confirmEvent.mockResolvedValue({ alreadyConfirmed: false })
+  buildAgreementPdf.mockResolvedValue(Buffer.from('pdf'))
+  send.mockResolvedValue({})
+
+  const { POST } = await import('./route')
+  const res = await POST(request('{}'))
+
+  expect(res.status).toBe(200)
+  expect(confirmEvent.mock.calls[0]![1].description).not.toContain('Lead source')
+  expect(send).toHaveBeenCalledTimes(2)
+  const owner = send.mock.calls.find((c) => c[0].to === 'booking@mariachielcuis.com')![0]
+  expect(owner.html).toContain('not recorded')
+})
+
+test('an unknown lead source value in metadata is ignored, not written', async () => {
+  verifyStripeWebhook.mockReturnValue(completedEvent({ ...SIGNED_METADATA, leadSource: 'tiktok' }))
+  confirmEvent.mockResolvedValue({ alreadyConfirmed: false })
+  buildAgreementPdf.mockResolvedValue(Buffer.from('pdf'))
+  send.mockResolvedValue({})
+
+  const { POST } = await import('./route')
+  await POST(request('{}'))
+
+  expect(confirmEvent.mock.calls[0]![1].description).not.toContain('Lead source')
+})

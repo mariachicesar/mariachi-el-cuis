@@ -1,4 +1,5 @@
 import { Body, Container, Head, Heading, Html, Preview, Section, Text } from '@react-email/components'
+import { LEAD_SOURCE_LABELS, isLeadSource } from '@/lib/lead-source'
 
 export function OwnerNotificationEmail({
   metadata,
@@ -27,6 +28,12 @@ export function OwnerNotificationEmail({
             <Text>Address: {metadata.address}</Text>
             <Text>Deposit paid: ${metadata.deposit}</Text>
             <Text>Balance due: ${metadata.balanceDue}</Text>
+            <Text>
+              Lead source:{' '}
+              {isLeadSource(metadata.leadSource)
+                ? LEAD_SOURCE_LABELS[metadata.leadSource]
+                : 'not recorded'}
+            </Text>
             {metadata.signatureName && (
               <Text>
                 Contract: v{metadata.contractVersion} signed by {metadata.signatureName} at{' '}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useState, useTransition } from 'react'
+import { useActionState, useEffect, useState, useSyncExternalStore, useTransition } from 'react'
 import { useFormStatus } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { getAddressSuggestionsAction } from '@/app/actions/address-suggestions'
@@ -17,6 +17,7 @@ import { siteConfig } from '@/lib/config/site'
 import type { Locale } from '@/lib/i18n/locales'
 import { PRICING } from '@/lib/data/pricing'
 import { trackBookingStep } from '@/lib/booking-funnel'
+import { recallLeadSource, type AutoLeadSource } from '@/lib/lead-source'
 import {
   effectDelayMs,
   formatTime12Hour,
@@ -147,6 +148,20 @@ const COPY = {
 } as const
 
 type Copy = (typeof COPY)[Locale]
+
+// The remembered landing source, read with useSyncExternalStore so the server
+// render and hydration agree (`other`) and the stored value appears right
+// after. It can't change while the page is open, so there is nothing to
+// subscribe to.
+const subscribeNever = () => () => {}
+const serverLeadSource = (): AutoLeadSource => 'other'
+function readLeadSource(): AutoLeadSource {
+  try {
+    return recallLeadSource(window.localStorage)
+  } catch {
+    return 'other'
+  }
+}
 
 function checkoutErrorMessage(t: Copy, error: StartCheckoutState['error']): string {
   switch (error) {
@@ -378,6 +393,10 @@ export function BookingWizard({
     return () => clearTimeout(handle)
   }, [features.calendar, quote, eventDate, startTime])
 
+  // How this visitor found us (remembered by LandingSourceTracker), sent with
+  // the booking so the calendar event records it. `other` on the server render.
+  const leadSource = useSyncExternalStore(subscribeNever, readLeadSource, serverLeadSource)
+
   const [estimateState, estimateFormAction] = useActionState(sendEstimateEmailAction, estimateInitial)
   const [checkoutState, checkoutFormAction] = useActionState(startCheckoutAction, checkoutInitial)
   const router = useRouter()
@@ -411,6 +430,7 @@ export function BookingWizard({
       <input type="hidden" name="packageType" value={packageType} />
       <input type="hidden" name="address" value={address} />
       <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="leadSource" value={leadSource} />
     </>
   )
 
