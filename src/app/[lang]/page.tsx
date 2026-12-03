@@ -6,6 +6,7 @@ import { Hero } from '@/components/home/hero'
 import { ServiceAreaGrid } from '@/components/home/service-area-grid'
 import { ServiceTeaser } from '@/components/home/service-teaser'
 import { VideoFacade } from '@/components/media/video-facade'
+import { ReviewsSection } from '@/components/reviews/reviews-section'
 import { Button } from '@/components/ui/button'
 import { JsonLd } from '@/components/ui/json-ld'
 import { Section } from '@/components/ui/section'
@@ -116,6 +117,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </div>
         </div>
       </Section>
+
+      <ReviewsSection locale={locale} className="border-t border-charcoal-border" />
 
       {/* Quick availability strip (Phase 2 adds the live form) */}
       <Section className="border-y border-charcoal-border bg-surface-container-lowest">
