@@ -1,4 +1,5 @@
 // tests/e2e/services.spec.ts
+import { FAQ } from '../../src/lib/data/faq'
 import { expect, test } from '@playwright/test'
 import { checkA11y } from './axe'
 
@@ -24,10 +25,11 @@ test('services page: pricing copy + schema + a11y', async ({ page }) => {
 test('faq page: full list + FAQPage schema + a11y', async ({ page }) => {
   await page.goto('/faq')
   await expect(page.locator('#main h1')).toBeVisible()
-  // 9 questions rendered
+  // Every question in the FAQ data is in the schema (compared to the data, not
+  // a fixed number, so adding a question doesn't break this test).
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents()
   const faqLd = ld.map((t) => JSON.parse(t)).find((o) => o['@type'] === 'FAQPage')
-  expect(faqLd.mainEntity.length).toBe(9)
+  expect(faqLd.mainEntity.length).toBe(FAQ.length)
   await checkA11y(page)
 })
 
