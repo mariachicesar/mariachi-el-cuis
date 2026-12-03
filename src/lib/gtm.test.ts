@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   claimConversionOnce,
   gtagEvent,
+  hasStripeCheckoutSession,
   metaTrack,
   pushDataLayerEvent,
   trackConversion,
@@ -86,6 +87,26 @@ describe('analytics helpers', () => {
     expect(fbq).not.toHaveBeenCalled()
     trackConversion({ event: 'booking_confirmed', leadSource: 'booking_deposit', metaLead: true })
     expect(fbq).toHaveBeenCalledWith('track', 'Lead')
+  })
+})
+
+describe('hasStripeCheckoutSession', () => {
+  it('accepts live and test Stripe Checkout session ids', () => {
+    expect(hasStripeCheckoutSession('?session_id=cs_live_a1B2c3D4')).toBe(true)
+    expect(hasStripeCheckoutSession('?session_id=cs_test_a1B2c3D4&x=1')).toBe(true)
+  })
+
+  it('rejects a bare success URL, as bots and crawlers open it', () => {
+    expect(hasStripeCheckoutSession('')).toBe(false)
+    expect(hasStripeCheckoutSession('?utm_source=x')).toBe(false)
+  })
+
+  it('rejects junk and the unfilled Stripe template', () => {
+    expect(hasStripeCheckoutSession('?session_id=')).toBe(false)
+    expect(hasStripeCheckoutSession('?session_id=abc')).toBe(false)
+    expect(hasStripeCheckoutSession('?session_id=cs_live_')).toBe(false)
+    expect(hasStripeCheckoutSession('?session_id={CHECKOUT_SESSION_ID}')).toBe(false)
+    expect(hasStripeCheckoutSession('?session_id=%7BCHECKOUT_SESSION_ID%7D')).toBe(false)
   })
 })
 
