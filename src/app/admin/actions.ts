@@ -13,6 +13,7 @@ import { PaymentLinkEmail } from '@/emails/payment-link'
 import { siteConfig } from '@/lib/config/site'
 import { env, features } from '@/lib/env'
 import { LEAD_SOURCES, withLeadSourceLine } from '@/lib/lead-source'
+import { hourlyBookingTotal, isHalfHourDuration, PRICING } from '@/lib/data/pricing'
 
 // Unset form fields arrive as null/'' — treat both as missing rather than letting z.coerce turn them into 0.
 const optionalMoney = z.preprocess(
@@ -28,7 +29,12 @@ const inputSchema = z
     address: z.string().trim().min(5).max(200),
     eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     startTime: z.string().regex(/^\d{2}:\d{2}$/),
-    durationHours: z.coerce.number().min(1).max(12),
+    // Whole or half hours (1, 1.5, 2, 2.5…). Half hours carry a surcharge on hourly bookings.
+    durationHours: z.coerce
+      .number()
+      .min(1)
+      .max(12)
+      .refine((h) => Number.isInteger(h * 2), 'Use whole or half hours (e.g. 1.5)'),
     packageType: z.enum(['seven_songs', 'hourly']),
     total: z.coerce.number().min(0),
     hourlyRate: optionalMoney,
@@ -44,17 +50,23 @@ const inputSchema = z
     path: ['hourlyRate'],
     message: 'Price per hour is required for hourly bookings',
   })
-  // Hourly bookings: recompute the total server-side from rate × hours
-  // instead of trusting the read-only total the form displays.
+  // Hourly bookings: recompute the total server-side from rate × hours (+10%
+  // for half hours) instead of trusting the read-only total the form displays.
   .transform((d) =>
     d.packageType === 'hourly' && d.hourlyRate !== undefined
-      ? { ...d, total: Math.round(d.hourlyRate * d.durationHours * 100) / 100 }
+      ? { ...d, total: hourlyBookingTotal(d.hourlyRate, d.durationHours) }
       : d,
   )
 
 function priceLines(d: z.output<typeof inputSchema>): string {
-  const rate = d.packageType === 'hourly' && d.hourlyRate !== undefined ? `Price per hour: $${d.hourlyRate}\n` : ''
-  return `${rate}Total: $${d.total}`
+  const hourly = d.packageType === 'hourly' && d.hourlyRate !== undefined
+  const rate = hourly ? `Price per hour: $${d.hourlyRate}\n` : ''
+  // Owner-only (calendar): explains why the total isn't simply rate × hours.
+  const surcharge =
+    hourly && isHalfHourDuration(d.durationHours)
+      ? `Half-hour rate: +${Math.round(PRICING.halfHourSurcharge * 100)}%\n`
+      : ''
+  return `${rate}${surcharge}Total: $${d.total}`
 }
 
 export type AdminActionState = {

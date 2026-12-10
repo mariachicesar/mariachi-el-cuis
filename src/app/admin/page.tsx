@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from 'react'
 import { getAddressSuggestionsAction } from '@/app/actions/address-suggestions'
 import { effectDelayMs } from '@/components/booking/schedule'
+import { hourlyBookingTotal, isHalfHourDuration, PRICING } from '@/lib/data/pricing'
 import { LEAD_SOURCES, LEAD_SOURCE_LABELS } from '@/lib/lead-source'
 import { sendAgreementAction, sendPaymentLinkAction, type AdminActionState } from './actions'
 
@@ -140,8 +141,9 @@ export default function AdminBookingPage() {
   const hours = Number(durationInput)
   const hourlyTotal =
     hourlyRateInput !== '' && durationInput !== '' && Number.isFinite(hourlyRate) && Number.isFinite(hours)
-      ? Math.round(hourlyRate * hours * 100) / 100
+      ? hourlyBookingTotal(hourlyRate, hours)
       : null
+  const halfHour = durationInput !== '' && Number.isFinite(hours) && isHalfHourDuration(hours)
 
   return (
     <main
@@ -209,7 +211,7 @@ export default function AdminBookingPage() {
             name="durationHours"
             min={1}
             max={12}
-            step={1}
+            step={0.5}
             required
             value={durationInput}
             onChange={(e) => setDurationInput(e.target.value)}
@@ -248,7 +250,9 @@ export default function AdminBookingPage() {
             </label>
 
             <label style={labelStyle}>
-              Total price ($) — price per hour × hours
+              {halfHour
+                ? `Total price ($) — price per hour × hours + ${Math.round(PRICING.halfHourSurcharge * 100)}% half-hour rate`
+                : 'Total price ($) — price per hour × hours'}
               <input
                 style={{ ...inputStyle, color: '#aaa' }}
                 type="text"

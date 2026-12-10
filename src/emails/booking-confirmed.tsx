@@ -1,7 +1,13 @@
 import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } from '@react-email/components'
 import type { Locale } from '@/lib/i18n/locales'
-import { formatStartTime } from '@/lib/contract/terms'
+import { formatStartTime, formatUsd } from '@/lib/contract/terms'
 import { laWallTimeToUtc } from '@/lib/quote/timezone'
+
+// Metadata values are strings ("807.5"); show "$807.50". Non-numbers pass through as before.
+function usd(value: string | undefined): string {
+  const n = Number(value)
+  return value !== undefined && value !== '' && Number.isFinite(n) ? formatUsd(n) : `$${value ?? ''}`
+}
 
 const COPY = {
   es: {
@@ -86,10 +92,10 @@ export function BookingConfirmedEmail({
               {t.address}: {metadata.address}
             </Text>
             <Text>
-              {t.paid}: ${metadata.deposit}
+              {t.paid}: {usd(metadata.deposit)}
             </Text>
             <Text>
-              {t.balance}: ${metadata.balanceDue}
+              {t.balance}: {usd(metadata.balanceDue)}
             </Text>
             <Text>{t.payment}</Text>
             <Text>{t.cancellation}</Text>

@@ -84,6 +84,34 @@ test('sendAgreementAction keeps the lead source out of the customer email and ag
   expect(JSON.stringify(agreementBooking)).not.toMatch(/leadSource|google_ads/)
 })
 
+test('a 1.5-hour hourly booking charges rate × 1.5 + 10% and books 90 minutes', async () => {
+  mockHappyPath()
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction(
+    { ok: false },
+    // The posted total is ignored for hourly bookings and recomputed server-side.
+    formData({ ...validFields, durationHours: '1.5', total: '1', balanceDue: '807.5' }),
+  )
+
+  expect(result.ok).toBe(true)
+  const agreementBooking = buildAgreementPdf.mock.calls[0]![0]
+  expect(agreementBooking.enforcedHours).toBe(1.5)
+  expect(agreementBooking.total).toBe(907.5)
+  const event = createHoldEvent.mock.calls[0]![0]
+  expect(event.endUtc.getTime() - event.startUtc.getTime()).toBe(90 * 60 * 1000)
+  expect(event.description.split('\n')).toEqual(
+    expect.arrayContaining(['Hours: 1.5', 'Half-hour rate: +10%', 'Total: $907.5']),
+  )
+})
+
+test('durations that are not whole or half hours are rejected', async () => {
+  mockHappyPath()
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction({ ok: false }, formData({ ...validFields, durationHours: '1.25' }))
+  expect(result.ok).toBe(false)
+  expect(result.fieldErrors?.durationHours).toBeDefined()
+})
+
 test('sendPaymentLinkAction writes the lead source to the hold event and the Stripe metadata', async () => {
   mockHappyPath()
   const { sendPaymentLinkAction } = await import('./actions')

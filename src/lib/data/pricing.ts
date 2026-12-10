@@ -28,7 +28,24 @@ export const PRICING = {
   leadTimeCallHours: 3,
   leadTimeRushHours: 24,
   cancellationRefundDays: 7,
+  halfHourSurcharge: 0.1, // hourly bookings ending in a half hour (1.5, 2.5…) cost 10% more
 } as const
+
+/** True for 1.5, 2.5, 3.5… hours (a whole number of half hours, not whole hours). */
+export function isHalfHourDuration(hours: number): boolean {
+  return Number.isInteger(hours * 2) && !Number.isInteger(hours)
+}
+
+/**
+ * Total for an hourly booking: price per hour × hours, plus the half-hour
+ * surcharge when the duration ends in a half hour. Rounded to cents.
+ * Example: $550 × 1.5 = $825, + 10% = $907.50.
+ */
+export function hourlyBookingTotal(hourlyRate: number, hours: number): number {
+  const base = hourlyRate * hours
+  const total = isHalfHourDuration(hours) ? base * (1 + PRICING.halfHourSurcharge) : base
+  return Math.round(total * 100) / 100
+}
 
 export function pricingLines(locale: Locale): string[] {
   const es = [

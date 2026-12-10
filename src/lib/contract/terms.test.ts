@@ -65,6 +65,32 @@ describe('getClauses', () => {
     expect(es).toContain('costo adicional') // insurance
     expect(es).toContain('Televisión')
   })
+
+  test('a 1.5-hour booking gets the 40 / 10 / 40 set structure in both languages', () => {
+    for (const locale of ['es', 'en'] as const) {
+      const text = buildAgreementText({ ...booking, locale, enforcedHours: 1.5 })
+      expect(text).toMatch(/40 minut/)
+      expect(text).toMatch(/10[ -]minut/)
+      expect(text).not.toMatch(/45 minut/)
+      expect(getClauses(locale, 1.5).length).toBe(8)
+    }
+  })
+
+  test('money shows cents only when there are cents', () => {
+    const text = buildAgreementText({ ...booking, total: 907.5, deposit: 100, balanceDue: 807.5 })
+    expect(text).toContain('$907.50')
+    expect(text).toContain('$100\n')
+    expect(text).toContain('$807.50')
+    expect(text).not.toMatch(/\$907\.5\b(?!0)/)
+  })
+
+  test('other durations keep the standard set structure', () => {
+    for (const hours of [1, 2, 2.5, 3]) {
+      const text = buildAgreementText({ ...booking, enforcedHours: hours })
+      expect(text).toContain('45 minutos')
+      expect(text).not.toMatch(/40 minut/)
+    }
+  })
 })
 
 describe('buildAgreementText', () => {
