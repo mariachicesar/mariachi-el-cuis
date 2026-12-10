@@ -7,6 +7,7 @@ import { submitContact, type ContactActionState } from '@/app/actions/contact'
 import { siteConfig } from '@/lib/config/site'
 import type { ContactSource } from '@/lib/contact/schema'
 import { localizedPath } from '@/lib/i18n/paths'
+import { markConversionPending } from '@/lib/gtm'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 
@@ -88,7 +89,9 @@ export function ContactForm({
   // On success, leave the form behind for a dedicated success page. The page
   // (not this component) fires the GTM/Meta conversion event.
   useEffect(() => {
-    if (state.ok) router.push(localizedPath('/contact/success', locale))
+    if (!state.ok) return
+    markConversionPending('contact_form_submit')
+    router.push(localizedPath('/contact/success', locale))
   }, [state, router, locale])
 
   return (

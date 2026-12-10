@@ -17,6 +17,7 @@ import { siteConfig } from '@/lib/config/site'
 import type { Locale } from '@/lib/i18n/locales'
 import { PRICING } from '@/lib/data/pricing'
 import { trackBookingStep } from '@/lib/booking-funnel'
+import { markConversionPending } from '@/lib/gtm'
 import { recallLeadSource, type AutoLeadSource } from '@/lib/lead-source'
 import {
   effectDelayMs,
@@ -404,7 +405,9 @@ export function BookingWizard({
   // Estimate sent → dedicated confirmation page, which fires the
   // GTM/Meta 'estimate_sent' conversion event on load.
   useEffect(() => {
-    if (estimateState.ok) router.push(localizedPath('/book/quote-sent', locale))
+    if (!estimateState.ok) return
+    markConversionPending('estimate_sent')
+    router.push(localizedPath('/book/quote-sent', locale))
   }, [estimateState, router, locale])
 
   const isSlotUnavailable = availability.checked && availability.available === false
