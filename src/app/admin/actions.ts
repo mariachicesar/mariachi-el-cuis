@@ -36,7 +36,8 @@ const inputSchema = z
       .max(12)
       .refine((h) => Number.isInteger(h * 2), 'Use whole or half hours (e.g. 1.5)'),
     packageType: z.enum(['seven_songs', 'hourly']),
-    total: z.coerce.number().min(0),
+    // Hourly: optional; the owner may type over the calculated price. Required otherwise (refine below).
+    total: optionalMoney,
     hourlyRate: optionalMoney,
     deposit: z.coerce.number().min(0),
     balanceDue: z.coerce.number().min(0),
@@ -50,23 +51,32 @@ const inputSchema = z
     path: ['hourlyRate'],
     message: 'Price per hour is required for hourly bookings',
   })
-  // Hourly bookings: recompute the total server-side from rate × hours (+10%
-  // for half hours) instead of trusting the read-only total the form displays.
-  .transform((d) =>
-    d.packageType === 'hourly' && d.hourlyRate !== undefined
-      ? { ...d, total: hourlyBookingTotal(d.hourlyRate, d.durationHours) }
-      : d,
-  )
+  .refine((d) => d.packageType === 'hourly' || d.total !== undefined, {
+    path: ['total'],
+    message: 'Total price is required',
+  })
+  // Hourly bookings: the form pre-fills rate × hours (+10% for half hours) and
+  // the owner may change it. Keep their total; use the calculated one only when
+  // the field is empty.
+  .transform((d) => {
+    const calculatedTotal =
+      d.packageType === 'hourly' && d.hourlyRate !== undefined
+        ? hourlyBookingTotal(d.hourlyRate, d.durationHours)
+        : undefined
+    return { ...d, calculatedTotal, total: d.total ?? calculatedTotal ?? 0 }
+  })
 
 function priceLines(d: z.output<typeof inputSchema>): string {
-  const hourly = d.packageType === 'hourly' && d.hourlyRate !== undefined
-  const rate = hourly ? `Price per hour: $${d.hourlyRate}\n` : ''
-  // Owner-only (calendar): explains why the total isn't simply rate × hours.
-  const surcharge =
-    hourly && isHalfHourDuration(d.durationHours)
-      ? `Half-hour rate: +${Math.round(PRICING.halfHourSurcharge * 100)}%\n`
-      : ''
-  return `${rate}${surcharge}Total: $${d.total}`
+  if (d.calculatedTotal === undefined) return `Total: $${d.total}`
+  const lines = [`Price per hour: $${d.hourlyRate}`]
+  // Owner-only (calendar): how the total relates to rate × hours.
+  if (d.total !== d.calculatedTotal) {
+    lines.push(`Total set by owner (calculated: $${d.calculatedTotal})`)
+  } else if (isHalfHourDuration(d.durationHours)) {
+    lines.push(`Half-hour rate: +${Math.round(PRICING.halfHourSurcharge * 100)}%`)
+  }
+  lines.push(`Total: $${d.total}`)
+  return lines.join('\n')
 }
 
 export type AdminActionState = {
