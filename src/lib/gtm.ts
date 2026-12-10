@@ -99,6 +99,40 @@ export function hasStripeCheckoutSession(search: string): boolean {
   return /^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)
 }
 
+// Form-submit marker for success pages reached by router.push after a server
+// action (/book/quote-sent, /contact/success). The form sets it in this tab
+// right before navigating; the success page consumes it before firing. A bot
+// or crawler opening the URL directly has no marker, so it doesn't count.
+// Unlike claimConversionOnce this fails CLOSED: if storage is unavailable the
+// page can't tell a real submit from a crawl, so it doesn't fire.
+const PENDING_PREFIX = 'conversion-pending:'
+export const PENDING_CONVERSION_TTL_MS = 10 * 60 * 1000
+
+export function markConversionPending(event: string, now: number = Date.now()): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.setItem(`${PENDING_PREFIX}${event}`, String(now))
+  } catch {
+    // Storage blocked: the success page won't count this one.
+  }
+}
+
+/** True once per marker set in the last 10 minutes; removes the marker. */
+export function consumePendingConversion(event: string, now: number = Date.now()): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const storage = window.sessionStorage
+    const key = `${PENDING_PREFIX}${event}`
+    const raw = storage.getItem(key)
+    if (raw === null) return false
+    storage.removeItem(key)
+    const at = Number(raw)
+    return Number.isFinite(at) && now >= at && now - at <= PENDING_CONVERSION_TTL_MS
+  } catch {
+    return false
+  }
+}
+
 // Fires one success page's conversion tracking:
 // - `event` onto the dataLayer, where GTM's Meta tags listen.
 // - `event` to GA4 by name. Google Ads imports GA4 key events by name, so each

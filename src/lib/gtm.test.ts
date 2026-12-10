@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   claimConversionOnce,
+  consumePendingConversion,
   gtagEvent,
   hasStripeCheckoutSession,
+  markConversionPending,
+  PENDING_CONVERSION_TTL_MS,
   metaTrack,
   pushDataLayerEvent,
   trackConversion,
@@ -152,5 +155,59 @@ describe('claimConversionOnce', () => {
     vi.stubGlobal('window', blocked)
     expect(claimConversionOnce('estimate_sent', '')).toBe(true)
     expect(claimConversionOnce('estimate_sent', '')).toBe(true)
+  })
+})
+
+describe('form-submit marker (markConversionPending / consumePendingConversion)', () => {
+  function memoryStorage() {
+    const data = new Map<string, string>()
+    return {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+    }
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('refuses a direct visit with no marker, as bots and crawlers make', () => {
+    vi.stubGlobal('window', { sessionStorage: memoryStorage() })
+    expect(consumePendingConversion('estimate_sent')).toBe(false)
+  })
+
+  it('accepts a marker set by the form, once', () => {
+    vi.stubGlobal('window', { sessionStorage: memoryStorage() })
+    markConversionPending('estimate_sent', 1_000)
+    expect(consumePendingConversion('estimate_sent', 2_000)).toBe(true)
+    expect(consumePendingConversion('estimate_sent', 3_000)).toBe(false)
+  })
+
+  it('keeps events independent', () => {
+    vi.stubGlobal('window', { sessionStorage: memoryStorage() })
+    markConversionPending('contact_form_submit', 1_000)
+    expect(consumePendingConversion('estimate_sent', 2_000)).toBe(false)
+    expect(consumePendingConversion('contact_form_submit', 2_000)).toBe(true)
+  })
+
+  it('refuses a stale or future marker', () => {
+    vi.stubGlobal('window', { sessionStorage: memoryStorage() })
+    markConversionPending('estimate_sent', 0)
+    expect(consumePendingConversion('estimate_sent', PENDING_CONVERSION_TTL_MS + 1)).toBe(false)
+    markConversionPending('estimate_sent', 5_000)
+    expect(consumePendingConversion('estimate_sent', 1_000)).toBe(false)
+  })
+
+  it('fails closed when sessionStorage is unavailable', () => {
+    const blocked = {}
+    Object.defineProperty(blocked, 'sessionStorage', {
+      get() {
+        throw new Error('SecurityError')
+      },
+    })
+    vi.stubGlobal('window', blocked)
+    markConversionPending('estimate_sent')
+    expect(consumePendingConversion('estimate_sent')).toBe(false)
   })
 })
