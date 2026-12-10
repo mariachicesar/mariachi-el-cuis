@@ -1,7 +1,8 @@
 import type { Locale } from '@/lib/i18n/locales'
 import type { PackageType } from '@/lib/quote/types'
 
-export const CONTRACT_VERSION = '2026-09-15'
+// 2026-12-10: 1.5-hour bookings get a 40 / 10 / 40 minute set structure.
+export const CONTRACT_VERSION = '2026-12-10'
 
 export type ContractBooking = {
   name: string
@@ -137,8 +138,24 @@ const CLAUSES: Record<Locale, ContractClause[]> = {
   ],
 }
 
-export function getClauses(locale: Locale): ContractClause[] {
-  return CLAUSES[locale]
+/** "$900" for whole dollars, "$907.50" with cents (never "$907.5"). */
+export function formatUsd(amount: number): string {
+  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`
+}
+
+// The "Sets and breaks" clause for a 1.5-hour booking: 40 min, 10-min break, 40 min.
+const SETS_HEADING: Record<Locale, string> = { es: 'Sets y descansos', en: 'Sets and breaks' }
+const NINETY_MINUTE_SETS: Record<Locale, string> = {
+  es: 'Para esta reserva de 1.5 horas, el mariachi toca 40 minutos, toma un descanso de 10 minutos y toca otros 40 minutos para completar la hora y media.',
+  en: 'For this 1.5-hour booking, the band performs for 40 minutes, takes a 10-minute break, then performs another 40 minutes to complete the hour and a half.',
+}
+
+/** The agreement clauses. Pass the booked hours to get the matching set structure. */
+export function getClauses(locale: Locale, hours?: number): ContractClause[] {
+  if (hours !== 1.5) return CLAUSES[locale]
+  return CLAUSES[locale].map((clause) =>
+    clause.heading === SETS_HEADING[locale] ? { ...clause, body: [NINETY_MINUTE_SETS[locale]] } : clause,
+  )
 }
 
 const LABELS = {
@@ -209,12 +226,12 @@ export function buildAgreementText(booking: ContractBooking): string {
     `${l.hours}: ${booking.enforcedHours}`,
     `${l.package}: ${packageLabel(booking.packageType, booking.locale)}`,
     `${l.address}: ${booking.address}`,
-    `${l.total}: $${booking.total}`,
-    `${l.depositPaid}: $${booking.deposit}`,
-    `${l.balanceDue}: $${booking.balanceDue}`,
+    `${l.total}: ${formatUsd(booking.total)}`,
+    `${l.depositPaid}: ${formatUsd(booking.deposit)}`,
+    `${l.balanceDue}: ${formatUsd(booking.balanceDue)}`,
     '',
   ]
-  for (const clause of getClauses(booking.locale)) {
+  for (const clause of getClauses(booking.locale, booking.enforcedHours)) {
     lines.push(`${clause.heading}`, ...clause.body, '')
   }
   lines.push(`${l.signature}: ${booking.signatureName}`, `${l.signedAt}: ${booking.signedAt}`)

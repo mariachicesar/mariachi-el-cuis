@@ -1,6 +1,6 @@
 import 'server-only'
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
-import { CONTRACT_VERSION, formatStartTime, getClauses, type ContractBooking } from './terms'
+import { CONTRACT_VERSION, formatStartTime, formatUsd, getClauses, type ContractBooking } from './terms'
 import { siteConfig } from '@/lib/config/site'
 
 const styles = StyleSheet.create({
@@ -69,7 +69,7 @@ export async function buildAgreementPdf(
   countersignedAt: string,
 ): Promise<Buffer> {
   const t = LABELS[booking.locale]
-  const clauses = getClauses(booking.locale)
+  const clauses = getClauses(booking.locale, booking.enforcedHours)
 
   const doc = (
     <Document>
@@ -119,15 +119,15 @@ export async function buildAgreementPdf(
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>{t.total}:</Text>
-            <Text>${booking.total}</Text>
+            <Text>{formatUsd(booking.total)}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>{t.depositPaid}:</Text>
-            <Text>${booking.deposit}</Text>
+            <Text>{formatUsd(booking.deposit)}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>{t.balanceDue}:</Text>
-            <Text>${booking.balanceDue}</Text>
+            <Text>{formatUsd(booking.balanceDue)}</Text>
           </View>
         </View>
 
