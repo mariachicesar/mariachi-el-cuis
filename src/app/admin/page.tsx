@@ -136,6 +136,9 @@ export default function AdminBookingPage() {
   const [packageType, setPackageType] = useState<'hourly' | 'seven_songs'>('hourly')
   const [durationInput, setDurationInput] = useState('')
   const [hourlyRateInput, setHourlyRateInput] = useState('')
+  // The owner's own total, when they type over the calculated one (e.g. the
+  // client was quoted without the half-hour 10%). Cleared when rate or hours change.
+  const [totalOverride, setTotalOverride] = useState<string | null>(null)
 
   const hourlyRate = Number(hourlyRateInput)
   const hours = Number(durationInput)
@@ -214,7 +217,10 @@ export default function AdminBookingPage() {
             step={0.5}
             required
             value={durationInput}
-            onChange={(e) => setDurationInput(e.target.value)}
+            onChange={(e) => {
+              setDurationInput(e.target.value)
+              setTotalOverride(null)
+            }}
           />
         </label>
 
@@ -245,23 +251,49 @@ export default function AdminBookingPage() {
                 name="hourlyRate"
                 required
                 value={hourlyRateInput}
-                onChange={(e) => setHourlyRateInput(e.target.value)}
+                onChange={(e) => {
+                  setHourlyRateInput(e.target.value)
+                  setTotalOverride(null)
+                }}
               />
             </label>
 
             <label style={labelStyle}>
               {halfHour
-                ? `Total price ($) — price per hour × hours + ${Math.round(PRICING.halfHourSurcharge * 100)}% half-hour rate`
-                : 'Total price ($) — price per hour × hours'}
+                ? `Total price ($) — price per hour × hours + ${Math.round(PRICING.halfHourSurcharge * 100)}% half-hour rate (you can change it)`
+                : 'Total price ($) — price per hour × hours (you can change it)'}
               <input
-                style={{ ...inputStyle, color: '#aaa' }}
+                style={inputStyle}
                 type="text"
+                inputMode="decimal"
+                pattern={MONEY_PATTERN}
+                title="Dollar amount, e.g. 825 or 907.50"
                 name="total"
-                readOnly
-                value={hourlyTotal === null ? '' : String(hourlyTotal)}
+                required
+                value={totalOverride ?? (hourlyTotal === null ? '' : String(hourlyTotal))}
+                onChange={(e) => setTotalOverride(e.target.value)}
                 placeholder="Enter price per hour and duration"
               />
             </label>
+            {totalOverride !== null && hourlyTotal !== null && Number(totalOverride) !== hourlyTotal ? (
+              <p style={{ margin: '-8px 0 0', fontSize: '0.85rem', color: '#d9a441' }}>
+                Edited: calculated price is ${hourlyTotal}.{' '}
+                <button
+                  type="button"
+                  onClick={() => setTotalOverride(null)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    color: 'inherit',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Use calculated price
+                </button>
+              </p>
+            ) : null}
           </>
         ) : (
           <label style={labelStyle}>

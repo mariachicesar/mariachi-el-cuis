@@ -89,8 +89,8 @@ test('a 1.5-hour hourly booking charges rate × 1.5 + 10% and books 90 minutes',
   const { sendAgreementAction } = await import('./actions')
   const result = await sendAgreementAction(
     { ok: false },
-    // The posted total is ignored for hourly bookings and recomputed server-side.
-    formData({ ...validFields, durationHours: '1.5', total: '1', balanceDue: '807.5' }),
+    // An empty total falls back to the calculated price.
+    formData({ ...validFields, durationHours: '1.5', total: '', balanceDue: '807.5' }),
   )
 
   expect(result.ok).toBe(true)
@@ -102,6 +102,42 @@ test('a 1.5-hour hourly booking charges rate × 1.5 + 10% and books 90 minutes',
   expect(event.description.split('\n')).toEqual(
     expect.arrayContaining(['Hours: 1.5', 'Half-hour rate: +10%', 'Total: $907.5']),
   )
+})
+
+test('the owner can type over the calculated hourly total (e.g. quoted without the 10%)', async () => {
+  mockHappyPath()
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction(
+    { ok: false },
+    formData({ ...validFields, durationHours: '1.5', total: '825', balanceDue: '725' }),
+  )
+
+  expect(result.ok).toBe(true)
+  expect(buildAgreementPdf.mock.calls[0]![0].total).toBe(825)
+  const lines = createHoldEvent.mock.calls[0]![0].description.split('\n')
+  expect(lines).toContain('Total: $825')
+  expect(lines).toContain('Total set by owner (calculated: $907.5)')
+  expect(lines).not.toContain('Half-hour rate: +10%')
+})
+
+test('a total equal to the calculated one is not marked as changed', async () => {
+  mockHappyPath()
+  const { sendAgreementAction } = await import('./actions')
+  await sendAgreementAction({ ok: false }, formData({ ...validFields, total: '1100' }))
+  const lines = createHoldEvent.mock.calls[0]![0].description.split('\n')
+  expect(lines).toContain('Total: $1100')
+  expect(lines.some((l: string) => l.startsWith('Total set by owner'))).toBe(false)
+})
+
+test('the 7-songs package still requires a total', async () => {
+  mockHappyPath()
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction(
+    { ok: false },
+    formData({ ...validFields, packageType: 'seven_songs', hourlyRate: '', total: '' }),
+  )
+  expect(result.ok).toBe(false)
+  expect(result.fieldErrors?.total).toBeDefined()
 })
 
 test('durations that are not whole or half hours are rejected', async () => {
