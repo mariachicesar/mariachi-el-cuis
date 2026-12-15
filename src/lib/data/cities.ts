@@ -4,10 +4,21 @@ import { haversineMiles } from '@/lib/geo/distance'
 export type City = {
   slug: string
   name: string
+  /** Spanish display name when it differs (e.g. "Valle de San Fernando"). */
+  nameEs?: string
   lat: number
   lng: number
   neighborhoods: string[]
   blurb: { es: string; en: string }
+  /**
+   * Real gigs we played in this area (from the bookings calendar), shown as
+   * proof on the page. Describe the event and the area only: never a client's
+   * name, street address or private home details. Leave empty rather than
+   * guess; a page without real gigs simply doesn't show the section.
+   */
+  recentGigs?: { es: string; en: string }[]
+  /** Month range the recentGigs cover, shown next to the heading. */
+  recentGigsPeriod?: { es: string; en: string }
 }
 
 export const CITIES: City[] = [
@@ -26,6 +37,17 @@ export const CITIES: City[] = [
       es: 'Boyle Heights es el corazón del mariachi en Los Ángeles. Damos serenatas cerca de Mariachi Plaza y tocamos en misas de la Iglesia de la Soledad y fiestas familiares en todo el barrio.',
       en: 'Boyle Heights is the heart of mariachi in Los Angeles. We play serenatas near Mariachi Plaza and perform at church masses and family parties throughout the neighborhood.',
     },
+    recentGigsPeriod: { es: 'septiembre a diciembre de 2026', en: 'September to December 2026' },
+    recentGigs: [
+      {
+        es: 'Un velorio en la Iglesia de la Resurrección.',
+        en: 'A wake (velorio) at Resurrection Church.',
+      },
+      {
+        es: 'Una fiesta de 2 horas sobre Whittier Boulevard.',
+        en: 'A 2-hour party on Whittier Boulevard.',
+      },
+    ],
   },
   {
     slug: 'east-los-angeles', name: 'East Los Angeles', lat: 34.0239, lng: -118.1720,
@@ -34,6 +56,13 @@ export const CITIES: City[] = [
       es: 'En East LA tocamos quinceañeras, bodas y aniversarios en salones sobre Whittier Boulevard y en casas de City Terrace y Belvedere.',
       en: 'In East LA we play quinceañeras, weddings, and anniversaries at halls along Whittier Boulevard and at homes in City Terrace and Belvedere.',
     },
+    recentGigsPeriod: { es: 'septiembre a diciembre de 2026', en: 'September to December 2026' },
+    recentGigs: [
+      {
+        es: 'Una fiesta familiar de noche en East LA (90022).',
+        en: 'An evening family party in East LA (90022).',
+      },
+    ],
   },
   {
     slug: 'south-gate', name: 'South Gate', lat: 33.9547, lng: -118.2120,
@@ -106,6 +135,21 @@ export const CITIES: City[] = [
       es: 'En Pico Rivera tocamos aniversarios, bodas y fiestas familiares cerca de Smith Park y en salones sobre Whittier Boulevard.',
       en: 'In Pico Rivera we play anniversaries, weddings, and family parties near Smith Park and at halls along Whittier Boulevard.',
     },
+    recentGigsPeriod: { es: 'septiembre a diciembre de 2026', en: 'September to December 2026' },
+    recentGigs: [
+      {
+        es: 'Una fiesta de 2 horas en octubre.',
+        en: 'A 2-hour party in October.',
+      },
+      {
+        es: 'Una fiesta de 1 hora en noviembre.',
+        en: 'A 1-hour party in November.',
+      },
+      {
+        es: 'Una fiesta de 3 horas en diciembre.',
+        en: 'A 3-hour party in December.',
+      },
+    ],
   },
   {
     slug: 'whittier', name: 'Whittier', lat: 33.9792, lng: -118.0328,
@@ -114,6 +158,13 @@ export const CITIES: City[] = [
       es: 'Whittier está cerca del límite de nuestra zona de tarifa base. Tocamos bodas en Uptown Whittier y misas en las parroquias de la zona.',
       en: 'Whittier sits near the edge of our base-rate zone. We play weddings in Uptown Whittier and masses at parishes across the area.',
     },
+    recentGigsPeriod: { es: 'septiembre a diciembre de 2026', en: 'September to December 2026' },
+    recentGigs: [
+      {
+        es: 'El cumpleaños 85 de una mamá: 2 horas de mariachi en casa.',
+        en: "A mother's 85th birthday: 2 hours of mariachi at home.",
+      },
+    ],
   },
   {
     slug: 'norwalk', name: 'Norwalk', lat: 33.9022, lng: -118.0817,
@@ -138,6 +189,29 @@ export const CITIES: City[] = [
       es: 'Tocamos en todo el centro, en South LA y en los barrios históricos alrededor de nuestra sede en el sur de Los Ángeles.',
       en: 'We play across Downtown, South LA, and the historic neighborhoods around our headquarters in South Los Angeles.',
     },
+    recentGigsPeriod: { es: 'septiembre a diciembre de 2026', en: 'September to December 2026' },
+    recentGigs: [
+      {
+        es: 'Una fiesta de cumpleaños de 2 horas en Playa del Rey.',
+        en: 'A 2-hour birthday celebration in Playa del Rey.',
+      },
+      {
+        es: 'Fiestas familiares en South LA, cerca de Exposition Park y de la calle 38.',
+        en: 'Family parties in South LA, near Exposition Park and West 38th Street.',
+      },
+      {
+        es: 'Una fiesta en Mid-City, cerca de Koreatown.',
+        en: 'A party in Mid-City, near Koreatown.',
+      },
+      {
+        es: 'Una fiesta en Hollywood Hills.',
+        en: 'A party in the Hollywood Hills.',
+      },
+      {
+        es: 'Una presentación en diciembre cerca de USC.',
+        en: 'A December performance near USC.',
+      },
+    ],
   },
   {
     slug: 'beverly-hills', name: 'Beverly Hills', lat: 34.0736, lng: -118.4004,
@@ -187,10 +261,55 @@ export const CITIES: City[] = [
       en: 'In Santa Monica we play oceanfront weddings, birthdays at Montana Avenue restaurants, and private parties in Ocean Park.',
     },
   },
+  {
+    slug: 'san-fernando-valley', name: 'San Fernando Valley', nameEs: 'el Valle de San Fernando', lat: 34.2381, lng: -118.4396,
+    neighborhoods: ['San Fernando', 'Sylmar', 'Pacoima', 'Van Nuys', 'North Hollywood', 'Encino'],
+    blurb: {
+      es: 'El Valle de San Fernando es donde nuestro director, Cesar, empezó a tocar mariachi, en San Fernando Middle School. Hoy tocamos cumpleaños, velorios, eventos de charros y tardes de restaurante de San Fernando a Encino.',
+      en: 'The San Fernando Valley is where our director, Cesar, started playing mariachi, at San Fernando Middle School. Today we play birthdays, wakes, charro events and restaurant afternoons from San Fernando to Encino.',
+    },
+    recentGigsPeriod: { es: 'septiembre a diciembre de 2026', en: 'September to December 2026' },
+    recentGigs: [
+      { es: 'Un cumpleaños de 80 años en San Fernando.', en: 'An 80th birthday in San Fernando.' },
+      { es: 'Un evento de charros en Sylmar.', en: 'A charro event in Sylmar.' },
+      {
+        es: 'Dos tardes de domingo en un restaurante sobre Ventura Boulevard, en Encino.',
+        en: 'Two Sunday afternoons at a restaurant on Ventura Boulevard in Encino.',
+      },
+      { es: 'Un velorio en North Hollywood.', en: 'A wake (velorio) in North Hollywood.' },
+      { es: 'Una fiesta con 6 músicos en Van Nuys.', en: 'A party with 6 musicians in Van Nuys.' },
+      { es: 'Una fiesta de 2 horas en Pacoima.', en: 'A 2-hour party in Pacoima.' },
+    ],
+  },
+  {
+    slug: 'inglewood', name: 'Inglewood', lat: 33.9617, lng: -118.3531,
+    neighborhoods: ['Inglewood', 'Lennox'],
+    blurb: {
+      es: 'Inglewood y Lennox nos llamaron varias veces este otoño: mañanitas temprano para un cumpleaños, fiestas de noche y una familia que nos encontró en TikTok.',
+      en: 'Inglewood and Lennox called us several times this fall: early-morning Mañanitas for a birthday, evening parties, and a family who found us on TikTok.',
+    },
+    recentGigsPeriod: { es: 'octubre a noviembre de 2026', en: 'October to November 2026' },
+    recentGigs: [
+      {
+        es: 'Las Mañanitas a las 9:30 de la mañana para el cumpleaños de una hija.',
+        en: "Las Mañanitas at 9:30 in the morning for a daughter's birthday.",
+      },
+      { es: 'Una fiesta de 2 horas de noche en Inglewood.', en: 'A 2-hour evening party in Inglewood.' },
+      {
+        es: 'Una fiesta en Lennox, reservada por una familia que nos vio en TikTok.',
+        en: 'A party in Lennox, booked by a family who saw us on TikTok.',
+      },
+    ],
+  },
 ]
 
 export function getCity(slug: string): City | undefined {
   return CITIES.find((c) => c.slug === slug)
+}
+
+/** The city's display name for a locale. */
+export function cityName(city: City, locale: 'es' | 'en'): string {
+  return locale === 'es' && city.nameEs ? city.nameEs : city.name
 }
 
 export function cityDistanceMi(city: City): number {

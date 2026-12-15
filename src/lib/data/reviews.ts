@@ -19,6 +19,11 @@ export type Review = {
   text: Partial<Record<Locale, string>>
   /** Locale whose text is Google's machine translation, not the client's words. */
   translated?: Locale
+  /**
+   * City page slug (see cities.ts) where this client's event took place, taken
+   * from the booking's address. Only set when the booking clearly matches.
+   */
+  city?: string
 }
 
 /** Rating and review count shown on our Google Business Profile on `asOf`. */
@@ -27,6 +32,7 @@ export const GOOGLE_RATING = { value: 5, count: 11, asOf: '2026-12-02' } as cons
 export const REVIEWS: Review[] = [
   {
     id: 'veronica-a',
+    city: 'whittier',
     author: 'Veronica A.',
     date: '2026-10-14',
     text: {
@@ -45,6 +51,7 @@ export const REVIEWS: Review[] = [
   },
   {
     id: 'ben-r',
+    city: 'pico-rivera',
     author: 'Ben R.',
     date: '2026-11-09',
     text: { en: 'Very professional, on time and they knew every single song we requested' },
@@ -60,6 +67,7 @@ export const REVIEWS: Review[] = [
   },
   {
     id: 'pedro-g',
+    city: 'inglewood',
     author: 'Pedro G.',
     date: '2026-11-28',
     text: {
@@ -76,6 +84,7 @@ export const REVIEWS: Review[] = [
   },
   {
     id: 'maria-b',
+    city: 'los-angeles',
     author: 'Maria B.',
     date: '2026-11-17',
     text: {
@@ -84,6 +93,7 @@ export const REVIEWS: Review[] = [
   },
   {
     id: 'giselle-p',
+    city: 'east-los-angeles',
     author: 'Giselle P.',
     date: '2026-10-14',
     text: {
@@ -106,6 +116,11 @@ export function pickReviews(count: number, offset = 0): Review[] {
   const n = Math.min(Math.max(count, 0), REVIEWS.length)
   const start = ((offset % REVIEWS.length) + REVIEWS.length) % REVIEWS.length
   return Array.from({ length: n }, (_, i) => REVIEWS[(start + i) % REVIEWS.length]!)
+}
+
+/** Reviews from clients whose event was in the given city page's area. */
+export function reviewsForCity(slug: string): Review[] {
+  return REVIEWS.filter((r) => r.city === slug)
 }
 
 /**

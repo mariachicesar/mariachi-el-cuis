@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react'
 import { Section } from '@/components/ui/section'
 import { siteConfig } from '@/lib/config/site'
-import { GOOGLE_RATING, pickReviews, reviewText } from '@/lib/data/reviews'
+import { GOOGLE_RATING, pickReviews, reviewText, type Review } from '@/lib/data/reviews'
 import type { Locale } from '@/lib/i18n/locales'
 
 const COPY = {
@@ -46,16 +46,19 @@ export function ReviewsSection({
   locale,
   count = 3,
   offset = 0,
+  reviews: chosen,
   className = '',
 }: {
   locale: Locale
   count?: number
   /** Start position in the review list, so pages can show different reviews. */
   offset?: number
+  /** Exact reviews to show, in order (e.g. a city's own clients). Overrides count/offset. */
+  reviews?: Review[]
   className?: string
 }) {
   const t = COPY[locale]
-  const reviews = pickReviews(count, offset)
+  const reviews = chosen ?? pickReviews(count, offset)
   const monthYear = new Intl.DateTimeFormat(t.dateLocale, {
     month: 'long',
     year: 'numeric',
