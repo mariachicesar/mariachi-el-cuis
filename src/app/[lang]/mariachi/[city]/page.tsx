@@ -4,9 +4,10 @@ import { CtaBand } from '@/components/home/cta-band'
 import { ReviewsSection } from '@/components/reviews/reviews-section'
 import { JsonLd } from '@/components/ui/json-ld'
 import { Section } from '@/components/ui/section'
-import { CITIES, cityDistanceMi, getCity, type City } from '@/lib/data/cities'
+import { CITIES, cityDistanceMi, cityName, getCity, type City } from '@/lib/data/cities'
 import { FAQ } from '@/lib/data/faq'
 import { PRICING, pricingLines } from '@/lib/data/pricing'
+import { pickReviews, reviewsForCity } from '@/lib/data/reviews'
 import { haversineMiles } from '@/lib/geo/distance'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { isLocale, type Locale } from '@/lib/i18n/locales'
@@ -45,6 +46,8 @@ const COPY = {
     pricingIntro: 'Las mismas reglas de precio que aplicamos en todo el condado:',
     faqHeading: 'Preguntas frecuentes',
     siblingHeading: 'También servimos',
+    recentHeading: (name: string) => `Dónde hemos tocado en ${name}`,
+    recentNote: 'Eventos reales de nuestro calendario. No publicamos nombres ni direcciones de clientes.',
     baseLine: 'Nuestra base está aquí, en el 90011.',
     distanceLine: (mi: number) => `~${mi} millas de nuestra base en el 90011 (aprox.).`,
   },
@@ -54,6 +57,8 @@ const COPY = {
     pricingIntro: 'The same pricing rules we apply across the county:',
     faqHeading: 'Frequently asked questions',
     siblingHeading: 'We also serve',
+    recentHeading: (name: string) => `Where we've played in ${name}`,
+    recentNote: "Real events from our calendar. We never publish clients' names or addresses.",
     baseLine: 'Our home base is here in 90011.',
     distanceLine: (mi: number) => `~${mi} miles from our base in 90011 (approx.).`,
   },
@@ -71,12 +76,18 @@ export async function generateMetadata({
   // Search-result title is tuned for CTR (occasions people search for); the H1 stays short.
   const title =
     locale === 'es'
-      ? `Mariachi en ${c.name} | Serenatas, XV Años y Bodas`
-      : `Mariachi in ${c.name} | Serenatas, Quinceañeras & Weddings`
-  const description =
-    locale === 'es'
-      ? `Mariachi en ${c.name}: serenata de 7 canciones por $${PRICING.sevenSongsFlat} o $${PRICING.hourlyWeekend} la hora, precio fijo. Los músicos que contratas son los que llegan, sin sustitutos. Cotiza en 1 minuto.`
-      : `Mariachi in ${c.name}: a 7-song serenata for $${PRICING.sevenSongsFlat} or $${PRICING.hourlyWeekend}/hr, fixed price. The musicians you book are the ones who show up, no substitutes. Quote in 1 minute.`
+      ? `Mariachi en ${cityName(c, locale)} | Serenatas, XV Años y Bodas`
+      : `Mariachi in ${cityName(c, locale)} | Serenatas, Quinceañeras & Weddings`
+  // Pages with real gigs lead with that proof (no prices or guarantees in the
+  // snippet, per the SEO program's brand rules); the rest keep the generic line.
+  const n = c.recentGigs?.length ?? 0
+  const description = c.recentGigs
+    ? locale === 'es'
+      ? `Mariachi El Cuis en ${cityName(c, locale)}: ${n >= 3 ? `${n} eventos reales este año` : 'eventos reales de este año'} y reseñas de clientes. Mira dónde hemos tocado y pide tu cotización.`
+      : `Mariachi El Cuis in ${cityName(c, locale)}: ${n >= 3 ? `${n} real events this year` : "this year's real events"} plus client reviews. See where we've played and get a quote.`
+    : locale === 'es'
+      ? `Mariachi en ${cityName(c, locale)}: serenata de 7 canciones por $${PRICING.sevenSongsFlat} o $${PRICING.hourlyWeekend} la hora, precio fijo. Los músicos que contratas son los que llegan, sin sustitutos. Cotiza en 1 minuto.`
+      : `Mariachi in ${cityName(c, locale)}: a 7-song serenata for $${PRICING.sevenSongsFlat} or $${PRICING.hourlyWeekend}/hr, fixed price. The musicians you book are the ones who show up, no substitutes. Quote in 1 minute.`
   return buildMetadata({ locale, path: `/mariachi/${c.slug}`, title, titleAbsolute: true, description })
 }
 
@@ -93,7 +104,7 @@ export default async function CityPage({
 
   const dict = await getDictionary(locale)
   const t = COPY[locale]
-  const title = cityTitle(locale, c.name)
+  const title = cityTitle(locale, cityName(c, locale))
 
   const homeUrl = alternatesFor('/').languages[locale]!
   const cityUrl = alternatesFor(`/mariachi/${c.slug}`).languages[locale]!
@@ -105,6 +116,10 @@ export default async function CityPage({
   const siblings = siblingCities(c)
   // Rotate the reviews by city so neighbouring city pages don't all show the same three.
   const reviewOffset = CITIES.findIndex((city) => city.slug === c.slug)
+  // Clients from this city first, then fill to 3 with the rotation (no repeats).
+  const local = reviewsForCity(c.slug)
+  const fill = pickReviews(3 + local.length, reviewOffset).filter((r) => !local.includes(r))
+  const reviews = [...local, ...fill].slice(0, Math.max(3, local.length))
 
   return (
     <main id="main">
@@ -122,6 +137,23 @@ export default async function CityPage({
         <p className="mt-4 max-w-2xl text-on-surface-variant">{c.blurb[locale]}</p>
         <p className="mt-4 text-sm text-muted-silver">{distanceLine}</p>
       </Section>
+
+      {c.recentGigs && c.recentGigs.length > 0 ? (
+        <Section>
+          <h2 className="font-display text-2xl text-burnished-gold md:text-3xl">
+            {t.recentHeading(cityName(c, locale))}
+          </h2>
+          {c.recentGigsPeriod ? (
+            <p className="mt-2 text-sm text-muted-silver">{c.recentGigsPeriod[locale]}</p>
+          ) : null}
+          <ul className="mt-6 max-w-3xl list-disc space-y-2 pl-5 text-on-surface">
+            {c.recentGigs.map((g) => (
+              <li key={g.en}>{g[locale]}</li>
+            ))}
+          </ul>
+          <p className="mt-4 max-w-2xl text-xs text-muted-silver">{t.recentNote}</p>
+        </Section>
+      ) : null}
 
       <Section>
         <h2 className="font-display text-2xl text-burnished-gold md:text-3xl">
@@ -151,7 +183,7 @@ export default async function CityPage({
         </ul>
       </Section>
 
-      <ReviewsSection locale={locale} offset={reviewOffset} />
+      <ReviewsSection locale={locale} reviews={reviews} />
 
       <Section className="border-t border-charcoal-border">
         <h2 className="font-display text-2xl text-burnished-gold md:text-3xl">{t.faqHeading}</h2>
@@ -181,7 +213,7 @@ export default async function CityPage({
                 href={localizedPath(`/mariachi/${sibling.slug}`, locale)}
                 className="inline-flex rounded border border-charcoal-border bg-surface-container px-4 py-2 text-sm font-medium text-burnished-gold transition-colors hover:border-burnished-gold"
               >
-                {sibling.name}
+                {cityName(sibling, locale).replace(/^el /, 'El ')}
               </Link>
             </li>
           ))}
