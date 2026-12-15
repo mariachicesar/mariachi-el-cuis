@@ -1,4 +1,4 @@
-import { render } from '@react-email/render'
+import { render, toPlainText } from '@react-email/render'
 import { Resend } from 'resend'
 import type Stripe from 'stripe'
 import { NextResponse } from 'next/server'
@@ -100,9 +100,11 @@ export async function POST(req: Request): Promise<Response> {
       const customerResult = await resend.emails.send({
         from: fromAddress,
         to: m.email!,
+        replyTo: siteConfig.email,
         subject:
           locale === 'es' ? 'Reserva confirmada — Mariachi El Cuis' : 'Booking confirmed — Mariachi El Cuis',
         html: customerHtml,
+        text: toPlainText(customerHtml),
         ...(attachments ? { attachments } : {}),
       })
       if (customerResult.error) {
@@ -115,8 +117,10 @@ export async function POST(req: Request): Promise<Response> {
       const ownerResult = await resend.emails.send({
         from: fromAddress,
         to: env.CONTACT_TO_EMAIL!,
+        ...(m.email ? { replyTo: m.email } : {}),
         subject: `New booking — ${m.name}`,
         html: ownerHtml,
+        text: toPlainText(ownerHtml),
         ...(attachments ? { attachments } : {}),
       })
       if (ownerResult.error) {

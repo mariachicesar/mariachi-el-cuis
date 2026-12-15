@@ -1,6 +1,6 @@
 'use server'
 
-import { render } from '@react-email/render'
+import { render, toPlainText } from '@react-email/render'
 import { Resend } from 'resend'
 import { z } from 'zod'
 import { EstimateEmail } from '@/emails/estimate'
@@ -77,11 +77,13 @@ export async function sendEstimateEmailAction(
     await resend.emails.send({
       from: siteConfig.emailFrom,
       to: parsed.data.email,
+      replyTo: siteConfig.email,
       subject:
         parsed.data.locale === 'es'
           ? 'Tu cotización de Mariachi El Cuis'
           : 'Your Mariachi El Cuis estimate',
       html,
+      text: toPlainText(html),
     })
   } catch {
     return { ok: false, error: 'send_failed' }
@@ -104,8 +106,10 @@ export async function sendEstimateEmailAction(
     await resend.emails.send({
       from: siteConfig.emailFrom,
       to: env.CONTACT_TO_EMAIL!,
+      replyTo: parsed.data.email,
       subject: `New quote request — ${parsed.data.name || parsed.data.email}`,
       html: leadHtml,
+      text: toPlainText(leadHtml),
     })
   } catch (error) {
     console.error('Failed to send lead notification email', error)

@@ -1,5 +1,7 @@
 import { env } from '@/lib/env'
 
+// Send from a real, monitored address (booking@ forwards to the owner's inbox)
+// rather than noreply@ — spam filters penalise no-reply senders.
 // Resend requires a `from` like `Name <email@domain.com>`. Deriving the domain
 // from the site URL breaks in local dev (hostname is `localhost`, which is not a
 // valid email domain), so fall back to Resend's verified shared test sender.
@@ -8,7 +10,7 @@ function emailFrom(): string {
   try {
     const host = new URL(env.NEXT_PUBLIC_SITE_URL).hostname
     if (host.includes('.') && !host.endsWith('.local')) {
-      return `${name} <noreply@${host}>`
+      return `${name} <booking@${host.replace(/^www\./, '')}>`
     }
   } catch {
     // fall through to the test sender
