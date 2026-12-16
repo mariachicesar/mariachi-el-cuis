@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 vi.mock('@/lib/env', () => ({
   features: { stripe: true, calendar: true, maps: true },
@@ -14,6 +14,13 @@ vi.mock('next/navigation', () => ({
   }),
 }))
 
+// The fixtures book 2026-12-15; pin "now" well before it so the lead-time
+// rule doesn't flip these to call_required as the real date catches up.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-01T12:00:00-08:00'))
+})
+afterEach(() => vi.useRealTimers())
 afterEach(() => vi.resetAllMocks())
 
 function formData(fields: Record<string, string>): FormData {
