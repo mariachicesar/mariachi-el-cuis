@@ -1,6 +1,6 @@
 'use server'
 
-import { render } from '@react-email/render'
+import { render, toPlainText } from '@react-email/render'
 import { Resend } from 'resend'
 import { z } from 'zod'
 import { laWallTimeToUtc } from '@/lib/quote/timezone'
@@ -178,9 +178,11 @@ export async function sendAgreementAction(
   const result = await resend.emails.send({
     from: siteConfig.emailFrom,
     to: d.email,
+    replyTo: siteConfig.email,
     subject:
       d.locale === 'es' ? 'Reserva confirmada — Mariachi El Cuis' : 'Booking confirmed — Mariachi El Cuis',
     html,
+    text: toPlainText(html),
     ...(attachments ? { attachments } : {}),
   })
   if (result.error) {
@@ -270,8 +272,10 @@ export async function sendPaymentLinkAction(
   const result = await resend.emails.send({
     from: siteConfig.emailFrom,
     to: d.email,
+    replyTo: siteConfig.email,
     subject: d.locale === 'es' ? 'Confirma tu reserva — Mariachi El Cuis' : 'Confirm your booking — Mariachi El Cuis',
     html,
+    text: toPlainText(html),
   })
   if (result.error) {
     console.error('Payment link email failed', result.error)
