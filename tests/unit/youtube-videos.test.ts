@@ -3,8 +3,6 @@ import { expect, test } from 'vitest'
 import {
   RANKED_AT,
   YOUTUBE_LIBRARY,
-  YOUTUBE_PERFORMANCES,
-  YOUTUBE_SHORTS,
   byOccasion,
   newestFirst,
   topByWatchTime,
@@ -91,20 +89,6 @@ test('top performances reflect the 2026-12-20 watch-time snapshot', () => {
   ])
 })
 
-test('/media lists are unchanged until the watch-time /media update', () => {
-  expect(YOUTUBE_PERFORMANCES.map((v) => v.youtubeId)).toEqual([
-    'rJC-2ytGOxk',
-    'h_rePtqVaW8',
-    'HwTO785mxsM',
-    'Vta_d3326Y4',
-    '7B-O0NZEAsU',
-    'hG_jpUssMl8',
-  ])
-  expect(YOUTUBE_SHORTS).toHaveLength(12)
-  expect(YOUTUBE_SHORTS[0]!.youtubeId).toBe('Qp-NVJrSfaU')
-  expect(YOUTUBE_SHORTS.at(-1)!.youtubeId).toBe('xe778t0Nem4')
-})
-
 test('display titles are clean (no raw YouTube suffixes, typos, or emoji)', () => {
   for (const v of ALL) {
     for (const t of Object.values(v.title)) {
@@ -115,17 +99,14 @@ test('display titles are clean (no raw YouTube suffixes, typos, or emoji)', () =
   }
 })
 
-test('newestFirst sorts by uploadDate descending and is stable', () => {
-  const sorted = newestFirst(YOUTUBE_SHORTS)
-  expect(sorted[0]!.youtubeId).toBe('xe778t0Nem4')
-  expect(sorted.at(-1)!.youtubeId).toBe('pZVQx2de3lA')
+test('newestFirst sorts by uploadDate descending and does not mutate its input', () => {
+  const input = [...YOUTUBE_LIBRARY].reverse()
+  const sorted = newestFirst(input)
   for (let i = 1; i < sorted.length; i++) {
     expect(sorted[i - 1]!.uploadDate >= sorted[i]!.uploadDate).toBe(true)
   }
-  // Input is not mutated.
-  const copy = [...YOUTUBE_SHORTS]
-  newestFirst(copy)
-  expect(copy[0]!.youtubeId).toBe('Qp-NVJrSfaU')
+  expect(sorted[0]!.youtubeId).toBe('fqyYxb20UWk')
+  expect(input[0]!.youtubeId).toBe(YOUTUBE_LIBRARY.at(-1)!.youtubeId)
 })
 
 test('youtubeVideoObject points Google at the YouTube player and thumbnail', () => {

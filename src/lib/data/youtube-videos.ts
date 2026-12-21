@@ -817,34 +817,6 @@ export function byOccasion(list: readonly YoutubeVideo[], occasion: Occasion): Y
   return list.filter((v) => v.occasions.includes(occasion))
 }
 
-// What /media shows until it moves to watch-time order (shipped 2026-11-27,
-// change-log batch 2; its 2026-12-25 read must not be disturbed).
-// Full-length performances, most-viewed as of 2026-11-27.
-export const YOUTUBE_PERFORMANCES: YoutubeVideo[] = [
-  'rJC-2ytGOxk',
-  'h_rePtqVaW8',
-  'HwTO785mxsM',
-  'Vta_d3326Y4',
-  '7B-O0NZEAsU',
-  'hG_jpUssMl8',
-].map(videoById)
-
-// Vertical Shorts, most-viewed as of 2026-11-27.
-export const YOUTUBE_SHORTS: YoutubeVideo[] = [
-  'Qp-NVJrSfaU',
-  'PZ1xFKiNMzE',
-  'nsDyVh7FxC8',
-  'VddWJXnkNjQ',
-  '5h2CWX0TCrw',
-  'CeZHqqzgnvk',
-  'ZGLlBID8ScQ',
-  'p7hV4JBGg9k',
-  'pZVQx2de3lA',
-  'Db0zaVkKfpE',
-  'alaFU0qaajc',
-  'xe778t0Nem4',
-].map(videoById)
-
 // Newest first. Timestamps share one format, so string order is time order;
 // Array.prototype.sort is stable, so ties keep their listed order.
 export function newestFirst<T extends { uploadDate: string }>(items: readonly T[]): T[] {
