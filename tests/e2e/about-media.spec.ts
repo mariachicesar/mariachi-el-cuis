@@ -41,7 +41,7 @@ test('media page shows a visible title per clip, newest first', async ({ page })
   await expect(titles.last()).toHaveText('Sihualteco')
 })
 
-test('media page lists YouTube full songs then Shorts above the clips, most-viewed first', async ({
+test('media page lists YouTube full songs then Shorts above the clips, most-watched first', async ({
   page,
 }) => {
   await page.goto('/media')
@@ -50,15 +50,17 @@ test('media page lists YouTube full songs then Shorts above the clips, most-view
   await expect(headings.nth(1)).toHaveText('Shorts')
   await expect(headings.nth(2)).toHaveText('Presentaciones en vivo')
 
+  // All public videos in src/lib/data/youtube-videos.ts (snapshot 2026-12-20), most minutes
+  // watched first: 17 full-length (16:9) and 37 Shorts.
   const songs = page.getByRole('list', { name: 'Canciones completas' }).locator('li h3')
-  await expect(songs).toHaveCount(6)
-  await expect(songs.first()).toHaveText('Amor Eterno')
-  await expect(songs.last()).toHaveText('Cuando Dos Almas')
+  await expect(songs).toHaveCount(17)
+  await expect(songs.nth(0)).toHaveText('Cruz de Olvido')
+  await expect(songs.nth(1)).toHaveText('Amor Eterno')
+  await expect(songs.nth(2)).toHaveText('Nadie Es Eterno')
 
   const shorts = page.getByRole('list', { name: 'Shorts' }).locator('li h3')
-  await expect(shorts).toHaveCount(12)
-  await expect(shorts.first()).toHaveText('Hasta Que Te Conocí')
-  await expect(shorts.last()).toHaveText('El Pávido Návido')
+  await expect(shorts).toHaveCount(37)
+  await expect(shorts.first()).toHaveText('El Columpio')
 
   // Facades only: YouTube thumbnails, no player iframe until a click.
   await expect(page.locator('#main iframe')).toHaveCount(0)
@@ -75,6 +77,13 @@ test('media page: clicking a YouTube facade mounts the nocookie player', async (
     'src',
     'https://www.youtube-nocookie.com/embed/rJC-2ytGOxk?autoplay=1',
   )
+  const sent = await page.evaluate(() =>
+    (window.dataLayer ?? []).some((a) => {
+      const args = a as { 0?: unknown; 1?: unknown; 2?: { placement?: string } }
+      return args[0] === 'event' && args[1] === 'video_play' && args[2]?.placement === 'media'
+    }),
+  )
+  expect(sent).toBe(true)
 })
 
 test('media page emits VideoObject JSON-LD for every video', async ({ page }) => {
@@ -84,10 +93,12 @@ test('media page emits VideoObject JSON-LD for every video', async ({ page }) =>
     const videos = ld
       .map((t) => JSON.parse(t) as Record<string, string>)
       .filter((d) => d['@type'] === 'VideoObject')
-    // 6 full songs + 12 Shorts + 12 S3 clips.
-    expect(videos).toHaveLength(30)
+    // 17 full songs + 37 Shorts + 12 S3 clips.
+    expect(videos).toHaveLength(66)
     const yt = videos.filter((d) => d.embedUrl?.startsWith('https://www.youtube.com/embed/'))
-    expect(yt).toHaveLength(18)
+    expect(yt).toHaveLength(54)
+    // Each YouTube video has its own description (no shared sentence).
+    expect(new Set(yt.map((d) => d.description)).size).toBe(54)
     // Scheduled Short: uploadDate is its go-live time, not the private upload.
     const topShort = yt.find((d) => d.embedUrl!.endsWith('/Qp-NVJrSfaU'))!
     expect(topShort.uploadDate).toBe('2026-11-13T03:00:00Z')
@@ -100,6 +111,14 @@ test('about page shows the group photo and featured reel facade', async ({ page 
   await expect(page.getByRole('img', { name: /five musicians/i })).toBeVisible()
   await expect(page.getByRole('button', { name: /hablando claro/i })).toBeVisible()
   await expect(page.locator('#main video')).toHaveCount(0)
+  await page.getByRole('button', { name: /hablando claro/i }).click()
+  const sent = await page.evaluate(() =>
+    (window.dataLayer ?? []).some((a) => {
+      const args = a as { 0?: unknown; 1?: unknown; 2?: { placement?: string } }
+      return args[0] === 'event' && args[1] === 'video_play' && args[2]?.placement === 'about'
+    }),
+  )
+  expect(sent).toBe(true)
 })
 
 test('media page: clicking a poster mounts a native video element', async ({ page }) => {

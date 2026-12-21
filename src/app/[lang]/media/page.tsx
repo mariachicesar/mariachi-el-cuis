@@ -8,9 +8,9 @@ import { isLocale, type Locale } from '@/lib/i18n/locales'
 import { alternatesFor } from '@/lib/i18n/paths'
 import { breadcrumb, videoObject, youtubeVideoObject } from '@/lib/seo/jsonld'
 import {
-  YOUTUBE_PERFORMANCES,
-  YOUTUBE_SHORTS,
+  YOUTUBE_LIBRARY,
   newestFirst,
+  topByWatchTime,
   type YoutubeVideo,
 } from '@/lib/data/youtube-videos'
 import { buildMetadata } from '@/lib/seo/metadata'
@@ -210,7 +210,6 @@ function YoutubeSection({
   videos,
   vertical,
   locale,
-  description,
   gridCls,
 }: {
   id: string
@@ -218,7 +217,6 @@ function YoutubeSection({
   videos: YoutubeVideo[]
   vertical?: boolean
   locale: Locale
-  description: string
   gridCls: string
 }) {
   const headingId = `${id}-heading`
@@ -230,7 +228,7 @@ function YoutubeSection({
           data={youtubeVideoObject({
             youtubeId: v.youtubeId,
             name: v.title[locale],
-            description,
+            description: v.description[locale],
             uploadDate: v.uploadDate,
             duration: v.duration,
           })}
@@ -242,7 +240,12 @@ function YoutubeSection({
       <ul aria-labelledby={headingId} className={`grid gap-6 ${gridCls}`}>
         {videos.map((v) => (
           <li key={v.youtubeId}>
-            <VideoFacade youtubeId={v.youtubeId} title={v.title[locale]} vertical={vertical} />
+            <VideoFacade
+              youtubeId={v.youtubeId}
+              title={v.title[locale]}
+              vertical={vertical}
+              placement="media"
+            />
             <h3 className={h3Cls}>{v.title[locale]}</h3>
           </li>
         ))}
@@ -281,18 +284,16 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
       <YoutubeSection
         id="performances"
         heading={t.performancesHeading}
-        videos={YOUTUBE_PERFORMANCES /* most-viewed first */}
+        videos={topByWatchTime(YOUTUBE_LIBRARY, Infinity, 'performance')}
         locale={locale}
-        description={t.clipDescription}
         gridCls="md:grid-cols-2 lg:grid-cols-3"
       />
       <YoutubeSection
         id="shorts"
         heading={t.shortsHeading}
-        videos={YOUTUBE_SHORTS /* most-viewed first */}
+        videos={topByWatchTime(YOUTUBE_LIBRARY, Infinity, 'short')}
         vertical
         locale={locale}
-        description={t.clipDescription}
         gridCls="grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
       />
 
@@ -330,6 +331,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                     poster={item.poster}
                     title={item.title[locale]}
                     vertical={item.vertical}
+                    placement="media"
                   />
                   <h3 className="mt-3 font-display text-lg text-crema-white">
                     {item.title[locale]}

@@ -1,4 +1,5 @@
 import type { MDXComponents } from 'mdx/types'
+import { SongVideos } from '@/components/guides/song-videos'
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -13,6 +14,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       />
     ),
     a: (p) => <a className="text-burnished-gold underline" {...p} />,
+    SongVideos,
     ...components,
   }
 }
