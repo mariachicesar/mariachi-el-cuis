@@ -13,6 +13,8 @@ export type BookPageCopy = {
   guaranteeHeading: string
   guaranteeItems: string[]
   meetMusicians: string
+  watchHeading: string
+  watchBody: string
   talkHeading: string
   talkIntro: string
   whatsappLabel: string
@@ -40,6 +42,8 @@ export const BOOK_PAGE: Record<Locale, BookPageCopy> = {
       'Recibes la confirmación de tu reserva por correo',
     ],
     meetMusicians: 'Conoce a los músicos',
+    watchHeading: 'Míranos en vivo',
+    watchBody: 'Escúchanos antes de reservar: así suena Mariachi El Cuis en una presentación real.',
     talkHeading: '¿Prefieres hablar con alguien?',
     talkIntro: 'Escríbenos o llámanos y te ayudamos con tu cotización.',
     whatsappLabel: 'WhatsApp',
@@ -82,6 +86,8 @@ export const BOOK_PAGE: Record<Locale, BookPageCopy> = {
       'You get your booking confirmation by email',
     ],
     meetMusicians: 'Meet the musicians',
+    watchHeading: 'Watch us perform',
+    watchBody: 'Hear us before you book: this is how Mariachi El Cuis sounds at a real performance.',
     talkHeading: 'Prefer to talk?',
     talkIntro: 'Message or call us and we will help with your quote.',
     whatsappLabel: 'WhatsApp',

@@ -167,3 +167,41 @@ test('agreement section gates the reserve button until signed', async ({ page })
   await page.getByLabel(/legal signature/i).fill('Test Customer')
   await expect(reserve).toBeEnabled()
 })
+
+for (const [path, label] of [
+  ['/book', 'Míranos en vivo'],
+  ['/en/book', 'Watch us perform'],
+] as const) {
+  test(`${path} shows the top 2 performances after the form, no iframe before click`, async ({
+    page,
+    request,
+  }) => {
+    expect(await (await request.get(path)).text()).not.toContain('youtube-nocookie.com/embed')
+    await page.goto(path)
+    const list = page.getByRole('list', { name: label })
+    await expect(list.getByRole('button', { name: /^Play:/ })).toHaveCount(2)
+    // Ranked by watch time (snapshot 2026-12-20): Cruz de Olvido, then Amor Eterno.
+    await expect(list.locator('img[src*="i.ytimg.com/vi/h_rePtqVaW8"]')).toHaveCount(1)
+    await expect(list.locator('img[src*="i.ytimg.com/vi/rJC-2ytGOxk"]')).toHaveCount(1)
+    // The form comes first in DOM order, so phones (one column) see it before the videos.
+    const formFirst = await page.evaluate((l) => {
+      const dateField = document.querySelector('#main input[type="date"], #main [name="eventDate"]')
+      const vids = document.querySelector(`[aria-label="${l}"]`)
+      if (!dateField || !vids) return null
+      return Boolean(dateField.compareDocumentPosition(vids) & Node.DOCUMENT_POSITION_FOLLOWING)
+    }, label)
+    expect(formFirst).toBe(true)
+  })
+}
+
+test('clicking a /book video sends a GA4 video_play with placement book', async ({ page }) => {
+  await page.goto('/en/book')
+  await page.getByRole('list', { name: 'Watch us perform' }).getByRole('button').first().click()
+  const sent = await page.evaluate(() =>
+    (window.dataLayer ?? []).some((a) => {
+      const args = a as { 0?: unknown; 1?: unknown; 2?: { placement?: string } }
+      return args[0] === 'event' && args[1] === 'video_play' && args[2]?.placement === 'book'
+    }),
+  )
+  expect(sent).toBe(true)
+})

@@ -5,7 +5,7 @@ import { CtaBand } from '@/components/home/cta-band'
 import { Hero } from '@/components/home/hero'
 import { ServiceAreaGrid } from '@/components/home/service-area-grid'
 import { ServiceTeaser } from '@/components/home/service-teaser'
-import { VideoFacade } from '@/components/media/video-facade'
+import { YoutubeVideoList } from '@/components/media/youtube-video-list'
 import { ReviewsSection } from '@/components/reviews/reviews-section'
 import { Button } from '@/components/ui/button'
 import { JsonLd } from '@/components/ui/json-ld'
@@ -15,10 +15,11 @@ import { CITIES } from '@/lib/data/cities'
 import { GUIDES } from '@/lib/content/guides'
 import { pricingLines } from '@/lib/data/pricing'
 import { REPERTOIRE } from '@/lib/data/repertoire'
+import { YOUTUBE_LIBRARY, topByWatchTime } from '@/lib/data/youtube-videos'
 import { getDictionary } from '@/lib/i18n/dictionaries'
 import { isLocale } from '@/lib/i18n/locales'
-import { alternatesFor, localizedPath } from '@/lib/i18n/paths'
-import { PROFILE_URLS, localBusiness, videoObject } from '@/lib/seo/jsonld'
+import { localizedPath } from '@/lib/i18n/paths'
+import { PROFILE_URLS, localBusiness } from '@/lib/seo/jsonld'
 import { buildMetadata } from '@/lib/seo/metadata'
 
 export const dynamicParams = false
@@ -75,21 +76,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <NextEventStrip locale={locale} />
       <Hero locale={locale} dict={dict} />
 
-      {/* Featured live clip — self-hosted vertical video, click-to-play */}
+      {/* Featured performance: #1 by YouTube watch time (src/lib/data/youtube-videos.ts) */}
       <Section>
-        <JsonLd
-          data={videoObject({
-            name: es ? '17 Años — Mariachi El Cuis en vivo' : '17 Años — Mariachi El Cuis live',
-            description: es
-              ? 'Mariachi El Cuis tocando 17 Años en vivo. Mariachi en Los Ángeles para bodas, quinceañeras y serenatas.'
-              : 'Mariachi El Cuis performing 17 Años live. Los Angeles mariachi for weddings, quinceañeras, and serenatas.',
-            contentUrl: 'https://mariachiassets.s3.us-west-1.amazonaws.com/17anos_clip.mp4',
-            thumbnailUrl: 'https://mariachiassets.s3.us-west-1.amazonaws.com/17anos_clip.jpg',
-            pageUrl: alternatesFor('/').languages[locale]!,
-            uploadDate: '2026-09-21',
-            duration: 'PT49S',
-          })}
-        />
         <div className="flex flex-col items-center gap-8 md:flex-row md:justify-center md:gap-12">
           <div className="max-w-md text-center md:text-left">
             <h2 className="font-display text-2xl text-burnished-gold md:text-3xl">
@@ -107,12 +95,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {es ? 'Ver más videos' : 'See more videos'}
             </Link>
           </div>
-          <div className="w-full max-w-[280px] shrink-0">
-            <VideoFacade
-              src="https://mariachiassets.s3.us-west-1.amazonaws.com/17anos_clip.mp4"
-              poster="https://mariachiassets.s3.us-west-1.amazonaws.com/17anos_clip.jpg"
-              title={es ? '17 Años — Mariachi El Cuis en vivo' : '17 Años — Mariachi El Cuis live'}
-              vertical
+          <div className="w-full max-w-md shrink-0">
+            <YoutubeVideoList
+              videos={topByWatchTime(YOUTUBE_LIBRARY, 1, 'performance')}
+              locale={locale}
+              placement="home"
+              label={es ? 'Míranos en vivo' : 'Watch us live'}
             />
           </div>
         </div>
