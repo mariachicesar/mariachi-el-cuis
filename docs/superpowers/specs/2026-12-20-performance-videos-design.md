@@ -57,6 +57,8 @@ viewers, and put them on the pages where people decide, so visitors stay longer 
   Shorts show 0 views and may still be scheduled.
 - `/media` batch 2 has a baseline check due **2026-12-25** (`docs/seo/change-log.md`). Changing
   `/media` before then muddies that result.
+- The funeral guide (change-log batch 1) has its final read due the same day, 2026-12-25, so the
+  guide embeds also wait until that read is recorded.
 - Log SEO-visible changes in `docs/seo/change-log.md`.
 
 ## Approaches
