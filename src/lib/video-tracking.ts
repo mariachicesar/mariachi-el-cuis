@@ -7,7 +7,8 @@ export type VideoPlacement = 'book' | 'home' | 'guide' | 'media' | 'about' | 'ot
 
 const sent = new Set<string>()
 
-// Sends at most once per video per page load; repeat clicks on the same video are ignored.
+// Sends at most once per video per page; repeat clicks on the same video on the same page are
+// ignored. Keyed by path too, because App Router link navigation keeps this module alive.
 export function trackVideoPlay({
   videoId,
   title,
@@ -17,8 +18,10 @@ export function trackVideoPlay({
   title: string
   placement: VideoPlacement
 }): void {
-  if (typeof window === 'undefined' || sent.has(videoId)) return
-  sent.add(videoId)
+  if (typeof window === 'undefined') return
+  const key = `${videoId}|${window.location.pathname}`
+  if (sent.has(key)) return
+  sent.add(key)
   gtagEvent('video_play', {
     video_id: videoId,
     video_title: title,

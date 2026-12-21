@@ -9,7 +9,7 @@ describe('trackVideoPlay', () => {
     gtag.mockReset()
     resetVideoTracking()
     dataLayer = []
-    vi.stubGlobal('window', { gtag, dataLayer, location: { pathname: '/en/book' } })
+    vi.stubGlobal('window', { gtag, dataLayer, location: { pathname: '/' } })
   })
 
   it('sends video_play to GA4 with id, title, placement and path', () => {
@@ -18,7 +18,7 @@ describe('trackVideoPlay', () => {
       video_id: 'h_rePtqVaW8',
       video_title: 'Cruz de Olvido',
       placement: 'book',
-      page_path: '/en/book',
+      page_path: '/',
     })
   })
 
@@ -27,6 +27,14 @@ describe('trackVideoPlay', () => {
     trackVideoPlay({ videoId: 'a', title: 'A', placement: 'book' })
     trackVideoPlay({ videoId: 'b', title: 'B', placement: 'book' })
     expect(gtag).toHaveBeenCalledTimes(2)
+  })
+
+  it('sends again for the same video after navigating to another page', () => {
+    trackVideoPlay({ videoId: 'h_rePtqVaW8', title: 'Cruz de Olvido', placement: 'home' })
+    ;(window as unknown as { location: { pathname: string } }).location.pathname = '/en/book'
+    trackVideoPlay({ videoId: 'h_rePtqVaW8', title: 'Cruz de Olvido', placement: 'book' })
+    expect(gtag).toHaveBeenCalledTimes(2)
+    expect(gtag).toHaveBeenLastCalledWith('event', 'video_play', expect.objectContaining({ placement: 'book' }))
   })
 
   it('never pushes a GTM {event} object', () => {
