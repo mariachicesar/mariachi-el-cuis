@@ -240,7 +240,7 @@ function YoutubeSection({
       <ul aria-labelledby={headingId} className={`grid gap-6 ${gridCls}`}>
         {videos.map((v) => (
           <li key={v.youtubeId}>
-            <VideoFacade
+            <VideoFacade locale={locale}
               youtubeId={v.youtubeId}
               title={v.title[locale]}
               vertical={vertical}
@@ -326,7 +326,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
             >
               {MEDIA_NEWEST_FIRST.map((item) => (
                 <li key={item.id}>
-                  <VideoFacade
+                  <VideoFacade locale={locale}
                     src={item.src}
                     poster={item.poster}
                     title={item.title[locale]}

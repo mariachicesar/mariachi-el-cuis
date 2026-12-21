@@ -37,7 +37,7 @@ export function YoutubeVideoList({
       <ul aria-label={label} className={className}>
         {videos.map((v) => (
           <li key={v.youtubeId}>
-            <VideoFacade
+            <VideoFacade locale={locale}
               youtubeId={v.youtubeId}
               title={v.title[locale]}
               vertical={v.kind === 'short'}

@@ -221,7 +221,7 @@ export default async function OktoberFiestaPage({ params }: { params: Promise<{ 
                   className="h-auto w-full rounded-lg"
                 />
               ) : (
-                <VideoFacade
+                <VideoFacade locale={locale}
                   key={i}
                   src={m.src}
                   poster={m.poster}

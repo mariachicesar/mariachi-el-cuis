@@ -150,7 +150,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             <p className="mt-3 text-on-surface-variant">{t.reelBody}</p>
           </div>
           <div className="w-full max-w-[300px] shrink-0">
-            <VideoFacade
+            <VideoFacade locale={locale}
               src={REEL.src}
               poster={REEL.poster}
               title={t.reelTitle}

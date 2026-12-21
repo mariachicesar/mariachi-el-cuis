@@ -310,7 +310,7 @@ export default async function MauiPage({ params }: { params: Promise<{ lang: str
             className="aspect-[4/5]"
           />
           <div>
-            <VideoFacade youtubeId={TIFFANY_YOUTUBE_ID} title={t.youtubeTitle} vertical />
+            <VideoFacade locale={locale} youtubeId={TIFFANY_YOUTUBE_ID} title={t.youtubeTitle} vertical />
             <a
               href={`https://www.youtube.com/shorts/${TIFFANY_YOUTUBE_ID}`}
               target="_blank"
@@ -338,7 +338,7 @@ export default async function MauiPage({ params }: { params: Promise<{ lang: str
               {t.bandLink}
             </Link>
           </div>
-          <VideoFacade src={BAND_VIDEO.src} poster={BAND_VIDEO.poster} title={t.bandVideoTitle} />
+          <VideoFacade locale={locale} src={BAND_VIDEO.src} poster={BAND_VIDEO.poster} title={t.bandVideoTitle} />
         </div>
       </Section>
 

@@ -60,9 +60,9 @@ test('home shows real Google reviews with a link to the source', async ({ page }
   expect(ld.join('')).not.toContain('aggregateRating')
 })
 
-for (const [path, label] of [
-  ['/', 'Míranos en vivo'],
-  ['/en', 'Watch us live'],
+for (const [path, label, play] of [
+  ['/', 'Míranos en vivo', /^Reproducir:/],
+  ['/en', 'Watch us live', /^Play:/],
 ] as const) {
   test(`${path} features the top performance by watch time, click-to-play`, async ({
     page,
@@ -71,7 +71,7 @@ for (const [path, label] of [
     expect(await (await request.get(path)).text()).not.toContain('youtube-nocookie.com/embed')
     await page.goto(path)
     const list = page.getByRole('list', { name: label })
-    await expect(list.getByRole('button', { name: /^Play:/ })).toHaveCount(1)
+    await expect(list.getByRole('button', { name: play })).toHaveCount(1)
     // Snapshot 2026-12-20: Cruz de Olvido (1,521 min watched in 90 days).
     await expect(list.locator('img[src*="i.ytimg.com/vi/h_rePtqVaW8"]')).toHaveCount(1)
     await expect(page.locator('#main img[src*="17anos_clip"]')).toHaveCount(0)

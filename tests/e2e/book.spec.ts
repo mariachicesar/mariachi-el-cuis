@@ -168,9 +168,9 @@ test('agreement section gates the reserve button until signed', async ({ page })
   await expect(reserve).toBeEnabled()
 })
 
-for (const [path, label] of [
-  ['/book', 'Míranos en vivo'],
-  ['/en/book', 'Watch us perform'],
+for (const [path, label, play] of [
+  ['/book', 'Míranos en vivo', /^Reproducir:/],
+  ['/en/book', 'Watch us perform', /^Play:/],
 ] as const) {
   test(`${path} shows the top 2 performances after the form, no iframe before click`, async ({
     page,
@@ -179,7 +179,7 @@ for (const [path, label] of [
     expect(await (await request.get(path)).text()).not.toContain('youtube-nocookie.com/embed')
     await page.goto(path)
     const list = page.getByRole('list', { name: label })
-    await expect(list.getByRole('button', { name: /^Play:/ })).toHaveCount(2)
+    await expect(list.getByRole('button', { name: play })).toHaveCount(2)
     // Ranked by watch time (snapshot 2026-12-20): Cruz de Olvido, then Amor Eterno.
     await expect(list.locator('img[src*="i.ytimg.com/vi/h_rePtqVaW8"]')).toHaveCount(1)
     await expect(list.locator('img[src*="i.ytimg.com/vi/rJC-2ytGOxk"]')).toHaveCount(1)
