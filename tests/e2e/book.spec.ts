@@ -75,10 +75,32 @@ test('touching the form sends booking_form_start once', async ({ page }) => {
   expect(events.filter((e) => e[1] === 'booking_form_start')).toHaveLength(1)
 })
 
+// With no Maps key (as in CI) the address lookup answers not_configured, the
+// same answer it gives when Google refuses the key in production (billing off,
+// quota hit). Customers must get a way to book instead of "no matching addresses".
+for (const { path, message, call, notFound } of [
+  { path: '/en/book', message: /can't price your event online right now/i, call: /call now/i, notFound: /no matching addresses/i },
+  { path: '/book', message: /no podemos calcular el precio en línea/i, call: /llamar ahora/i, notFound: /no encontramos direcciones/i },
+]) {
+  test(`${path}: address lookup outage offers call and WhatsApp instead of "no matching addresses"`, async ({ page }) => {
+    await page.goto(path)
+    await page.getByLabel(/event address|dirección del evento/i).fill('200 N Spring St, Los Angeles')
+    const alert = page.getByRole('alert').filter({ hasText: message })
+    await expect(alert).toBeVisible()
+    await expect(alert.getByRole('link', { name: call })).toHaveAttribute('href', 'tel:+16269220091')
+    await expect(alert.getByRole('link', { name: /whatsapp/i })).toHaveAttribute('href', /^https:\/\/wa\.me\/16269220091/)
+    await expect(page.getByText(notFound)).toHaveCount(0)
+  })
+}
+
 test('phone-only contact shows a Call Now link and no estimate form', async ({ page }) => {
   await page.goto('/en/book')
   await page.getByLabel(/i only have a phone/i).check()
-  await expect(page.getByRole('link', { name: /call now/i })).toBeVisible()
+  // Without a Maps key (CI) the lookup-outage alert has its own Call Now link;
+  // this one is the phone-only contact link, outside that alert.
+  await expect(page.getByRole('link', { name: /call now/i })).toHaveCount(2)
+  await expect(page.getByRole('alert').getByRole('link', { name: /call now/i })).toHaveCount(1)
+  await expect(page.getByRole('link', { name: /call now/i }).last()).toBeVisible()
   await expect(page.getByRole('button', { name: /email me this estimate/i })).toHaveCount(0)
 })
 

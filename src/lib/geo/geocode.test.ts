@@ -55,6 +55,25 @@ test('throws a configuration error when Google rejects the API key', async () =>
   await expect(geocodeAddress('90011')).rejects.toBeInstanceOf(GeocodeConfigurationError)
 })
 
+test('throws a configuration error when Google is over its query limit', async () => {
+  mockFetchOnce({ status: 'OVER_QUERY_LIMIT', error_message: 'You have exceeded your rate-limit', results: [] })
+  await expect(suggestAddresses('200 N Spring St')).rejects.toBeInstanceOf(GeocodeConfigurationError)
+})
+
+test('logs the outage reason, without the API key, when Google refuses the request', async () => {
+  const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  mockFetchOnce({ status: 'REQUEST_DENIED', error_message: 'You must enable Billing on the Google Cloud Project', results: [] })
+
+  await expect(suggestAddresses('200 N Spring St')).rejects.toBeInstanceOf(GeocodeConfigurationError)
+
+  expect(errorSpy).toHaveBeenCalledTimes(1)
+  const logged = errorSpy.mock.calls[0]!.join(' ')
+  expect(logged).toContain('REQUEST_DENIED')
+  expect(logged).toContain('enable Billing')
+  expect(logged).not.toContain('key=')
+  errorSpy.mockRestore()
+})
+
 test('returns null on a non-OK HTTP response', async () => {
   mockFetchOnce({}, false)
   expect(await geocodeAddress('anything')).toBeNull()

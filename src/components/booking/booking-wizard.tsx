@@ -16,6 +16,7 @@ import type { QuoteResult } from '@/lib/quote/types'
 import { siteConfig } from '@/lib/config/site'
 import type { Locale } from '@/lib/i18n/locales'
 import { PRICING } from '@/lib/data/pricing'
+import { BOOK_PAGE } from '@/lib/data/book-page'
 import { trackBookingStep } from '@/lib/booking-funnel'
 import { markConversionPending } from '@/lib/gtm'
 import { recallLeadSource, type AutoLeadSource } from '@/lib/lead-source'
@@ -69,7 +70,7 @@ const COPY = {
     signatureLabel: 'Firma legal (escribe tu nombre completo)',
     errorAgreementRequired: 'Debes aceptar el contrato y escribir tu firma para reservar.',
     callNow: 'Llamar ahora',
-    notConfigured: 'Por ahora, llámanos o escríbenos por WhatsApp para tu cotización.',
+    lookupDown: 'Ahora no podemos calcular el precio en línea. Llámanos o escríbenos por WhatsApp y te damos tu precio.',
     contactRequired: 'Para esta fecha necesitamos coordinar contigo directamente.',
     callRequired: 'Necesitamos que nos llames para confirmar esta reserva.',
     reserveUnavailable: 'Esta fecha y hora ya no está disponible — elige otro horario para reservar.',
@@ -128,7 +129,7 @@ const COPY = {
     reserve: (amount: number) => `Reserve — pay $${amount} deposit`,
     reservePending: 'Redirecting…',
     callNow: 'Call Now',
-    notConfigured: 'For now, please call us or message us on WhatsApp for your quote.',
+    lookupDown: "We can't price your event online right now. Call or WhatsApp us and we'll give you your price.",
     contactRequired: "We'll need to coordinate this date with you directly.",
     callRequired: 'Please call us to confirm this booking.',
     reserveUnavailable: 'That date and time is no longer available — pick another time to reserve.',
@@ -268,6 +269,10 @@ export function BookingWizard({
   const [address, setAddress] = useState('')
   const [addressSelected, setAddressSelected] = useState(false)
   const [addressSuggestions, setAddressSuggestions] = useState<string[]>([])
+  // True once the address lookup reports Google is unavailable (billing off,
+  // quota hit). Without it the form can never show a price, so it offers
+  // call/WhatsApp instead of "no matching addresses".
+  const [lookupDown, setLookupDown] = useState(false)
   const [contactMethod, setContactMethod] = useState<'email' | 'phone'>('email')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -310,8 +315,11 @@ export function BookingWizard({
       try {
         const result = await getAddressSuggestionsAction({ query })
         setAddressSuggestions(result.ok ? result.suggestions : [])
+        if (result.ok) setLookupDown(false)
+        else if (result.error === 'not_configured') setLookupDown(true)
       } catch {
         setAddressSuggestions([])
+        setLookupDown(true)
       }
     }, effectDelayMs(query.length >= 3 && !addressSelected))
     return () => clearTimeout(handle)
@@ -444,8 +452,8 @@ export function BookingWizard({
         not themselves depend on Google Maps — only the geocoded price quote
         (below) and the Stripe/Calendar-gated actions do. So unlike a strict
         "hide everything behind features.maps" approach, these inputs always
-        render; `t.notConfigured` is shown alongside them (not instead of
-        them) whenever maps is unavailable, since the quote effect already
+        render; the call/WhatsApp fallback (`t.lookupDown`) is shown alongside them (not instead of
+        them) whenever maps is unconfigured or Google refuses the lookup, since the quote effect already
         no-ops in that case.
       */}
       <div>
@@ -604,7 +612,7 @@ export function BookingWizard({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-on-surface-variant">{t.noAddresses}</p>
+              !lookupDown && features.maps && <p className="text-sm text-on-surface-variant">{t.noAddresses}</p>
             )}
           </div>
         )}
@@ -628,7 +636,27 @@ export function BookingWizard({
         )}
       </div>
 
-      {!features.maps && <p className="text-on-surface-variant">{t.notConfigured}</p>}
+      {(!features.maps || lookupDown) && (
+        <div role="alert" className="space-y-3 rounded border border-burnished-gold/40 bg-surface-container p-4">
+          <p className="text-sm text-crema-white">{t.lookupDown}</p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={`tel:${siteConfig.phoneTel}`}
+              className="inline-flex items-center justify-center rounded bg-primary-container px-5 py-3 text-sm font-semibold uppercase tracking-wider text-on-primary transition-colors hover:bg-burnished-gold"
+            >
+              {t.callNow} {siteConfig.phoneDisplay}
+            </a>
+            <a
+              href={`${siteConfig.whatsappUrl}?text=${encodeURIComponent(BOOK_PAGE[locale].whatsappText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded bg-charcoal-elevated px-5 py-3 text-sm font-semibold uppercase tracking-wider text-crema-white transition-colors hover:bg-charcoal-border"
+            >
+              {BOOK_PAGE[locale].whatsappLabel}
+            </a>
+          </div>
+        </div>
+      )}
 
       {isQuotePending && (
         <p role="status" aria-live="polite" className="text-on-surface-variant">

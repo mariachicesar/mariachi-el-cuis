@@ -14,7 +14,12 @@ type GoogleGeocodeResponse = {
   }[]
 }
 
+// Google refused to answer: key rejected, billing off, or a quota hit. The
+// address lookup and every price check are down until someone fixes it in
+// Google Cloud, so callers show the call/WhatsApp fallback.
 export class GeocodeConfigurationError extends Error {}
+
+const OUTAGE_STATUSES = new Set(['REQUEST_DENIED', 'OVER_DAILY_LIMIT', 'OVER_QUERY_LIMIT'])
 
 async function requestGeocodes(address: string): Promise<GoogleGeocodeResponse | null> {
   const url = new URL('https://maps.googleapis.com/maps/api/geocode/json')
@@ -25,7 +30,10 @@ async function requestGeocodes(address: string): Promise<GoogleGeocodeResponse |
   if (!res.ok) return null
 
   const data = (await res.json()) as GoogleGeocodeResponse
-  if (data.status === 'REQUEST_DENIED' || data.status === 'OVER_DAILY_LIMIT') {
+  if (OUTAGE_STATUSES.has(data.status)) {
+    // Logged so an outage shows up in the server logs the same day (Dec 2026:
+    // billing was off for weeks and the form only said "no matching addresses").
+    console.error(`[geocode] Google Maps refused the request: ${data.status} — ${data.error_message ?? ''}`)
     throw new GeocodeConfigurationError(data.error_message ?? data.status)
   }
   return data
