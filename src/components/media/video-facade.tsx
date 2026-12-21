@@ -1,11 +1,12 @@
 'use client'
 import Image from 'next/image'
 import { useState } from 'react'
+import { trackVideoPlay, videoTrackingId, type VideoPlacement } from '@/lib/video-tracking'
 
 type VideoFacadeProps = (
   | { title: string; youtubeId: string; src?: never; poster?: never }
   | { title: string; src: string; poster: string; youtubeId?: never }
-) & { vertical?: boolean }
+) & { vertical?: boolean; placement?: VideoPlacement }
 
 export function VideoFacade(props: VideoFacadeProps) {
   const { title } = props
@@ -43,7 +44,10 @@ export function VideoFacade(props: VideoFacadeProps) {
   return (
     <button
       type="button"
-      onClick={() => setPlaying(true)}
+      onClick={() => {
+        trackVideoPlay({ videoId: videoTrackingId(props), title, placement: props.placement ?? 'other' })
+        setPlaying(true)
+      }}
       className={`group relative flex ${aspectCls} w-full items-center justify-center rounded-xl bg-charcoal-elevated`}
       aria-label={`Play: ${title}`}
     >
