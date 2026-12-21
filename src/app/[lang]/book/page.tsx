@@ -4,12 +4,14 @@ import type { ReactNode } from 'react'
 import { Check, ChevronDown, MailX, MessageCircle, Phone, ShieldCheck, Zap } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { BookingWizard } from '@/components/booking/booking-wizard'
+import { YoutubeVideoList } from '@/components/media/youtube-video-list'
 import { ReviewsSection } from '@/components/reviews/reviews-section'
 import { buttonClasses } from '@/components/ui/button'
 import { JsonLd } from '@/components/ui/json-ld'
 import { Section } from '@/components/ui/section'
 import { BOOK_PAGE } from '@/lib/data/book-page'
 import { MUSICIANS } from '@/lib/data/musicians'
+import { YOUTUBE_LIBRARY, topByWatchTime } from '@/lib/data/youtube-videos'
 import { pricingLines } from '@/lib/data/pricing'
 import { siteConfig } from '@/lib/config/site'
 import { features } from '@/lib/env'
@@ -124,6 +126,18 @@ export default async function BookPage({ params }: { params: Promise<{ lang: str
             <BookingWizard locale={locale} features={features} />
 
             <aside className="space-y-10 lg:border-l lg:border-charcoal-border lg:pl-12">
+              <div>
+                <h2 className={asideHeadingCls}>{p.watchHeading}</h2>
+                <p className="mt-2 text-on-surface-variant">{p.watchBody}</p>
+                <YoutubeVideoList
+                  videos={topByWatchTime(YOUTUBE_LIBRARY, 2, 'performance')}
+                  locale={locale}
+                  placement="book"
+                  label={p.watchHeading}
+                  className="mt-4 grid gap-6"
+                />
+              </div>
+
               <div>
                 <h2 className={asideHeadingCls}>{p.guaranteeHeading}</h2>
                 <ul className="mt-4 space-y-3">
