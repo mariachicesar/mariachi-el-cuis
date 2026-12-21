@@ -3,15 +3,14 @@ import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Script from 'next/script'
-import { GoogleTagManager } from '@next/third-parties/google'
 import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google'
 import '@/app/globals.css'
 import { SiteHeader } from '@/components/layout/site-header'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar'
 import { SkipLink } from '@/components/layout/skip-link'
-import { ClarityScript } from '@/components/layout/clarity'
 import { ClickTracker, LandingSourceTracker } from '@/components/analytics/click-tracker'
+import { TrackerScripts } from '@/components/analytics/tracker-scripts'
 import { siteConfig } from '@/lib/config/site'
 import { env } from '@/lib/env'
 import { GA4_MEASUREMENT_ID, INTERNAL_TRAFFIC_KEY } from '@/lib/gtm'
@@ -67,7 +66,6 @@ export default async function RootLayout({
         <MobileTabBar locale={lang} dict={dict} />
         <ClickTracker />
         <LandingSourceTracker />
-        <ClarityScript projectId={env.NEXT_PUBLIC_CLARITY_PROJECT_ID} />
         {/* Init runs beforeInteractive so `config` is queued before any page
             effect (e.g. a success page's generate_lead) can push an event.
             Visiting any page with ?internal=1 flags this browser as team
@@ -86,12 +84,10 @@ try {
 gtag('js', new Date);
 gtag('config', '${GA4_MEASUREMENT_ID}', internal ? { traffic_type: 'internal' } : {});`}
         </Script>
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}
-          strategy="afterInteractive"
-        />
+        {/* GA4, GTM (Meta Pixel) and Clarity load on mariachielcuis.com only,
+            never on localhost, e2e runs or previews (see analytics-host.ts). */}
+        <TrackerScripts gtmId="GTM-W4RLHJDR" clarityProjectId={env.NEXT_PUBLIC_CLARITY_PROJECT_ID} />
       </body>
-      <GoogleTagManager gtmId="GTM-W4RLHJDR" />
     </html>
   )
 }
