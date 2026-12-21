@@ -522,7 +522,7 @@ export default async function RestaurantsPage({ params }: { params: Promise<{ la
               {t.bandLink}
             </Link>
             <div className="mt-8 max-w-xl">
-              <VideoFacade
+              <VideoFacade locale={locale}
                 src={BAND_VIDEO.src}
                 poster={BAND_VIDEO.poster}
                 title={t.bandVideoTitle}
@@ -530,7 +530,7 @@ export default async function RestaurantsPage({ params }: { params: Promise<{ la
             </div>
           </div>
           <div className="mx-auto w-full max-w-64">
-            <VideoFacade
+            <VideoFacade locale={locale}
               src={TEQUILA_VIDEO.src}
               poster={TEQUILA_VIDEO.poster}
               title={t.tequilaVideoTitle}

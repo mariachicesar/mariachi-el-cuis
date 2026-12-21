@@ -1,12 +1,14 @@
 'use client'
 import Image from 'next/image'
 import { useState } from 'react'
+import type { Locale } from '@/lib/i18n/locales'
+import { playLabel } from '@/lib/video-label'
 import { trackVideoPlay, videoTrackingId, type VideoPlacement } from '@/lib/video-tracking'
 
 type VideoFacadeProps = (
   | { title: string; youtubeId: string; src?: never; poster?: never }
   | { title: string; src: string; poster: string; youtubeId?: never }
-) & { vertical?: boolean; placement?: VideoPlacement }
+) & { locale: Locale; vertical?: boolean; placement?: VideoPlacement }
 
 export function VideoFacade(props: VideoFacadeProps) {
   const { title } = props
@@ -49,7 +51,7 @@ export function VideoFacade(props: VideoFacadeProps) {
         setPlaying(true)
       }}
       className={`group relative flex ${aspectCls} w-full items-center justify-center rounded-xl bg-charcoal-elevated`}
-      aria-label={`Play: ${title}`}
+      aria-label={playLabel(title, props.locale)}
     >
       {props.youtubeId ? (
         // YouTube thumbnail host isn't in remotePatterns; a raw img avoids
