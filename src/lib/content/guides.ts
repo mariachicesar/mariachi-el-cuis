@@ -84,7 +84,7 @@ export const GUIDES = [
   {
     slug: 'mariachi-funeral-songs',
     datePublished: '2026-09-15',
-    dateModified: '2026-11-27',
+    dateModified: '2026-12-21',
     title: {
       es: 'Canciones de mariachi para velorio y funeral',
       en: 'Mariachi songs for funerals and burials',
@@ -101,7 +101,7 @@ export const GUIDES = [
   {
     slug: 'best-mariachi-songs-by-occasion',
     datePublished: '2026-09-15',
-    dateModified: '2026-11-02',
+    dateModified: '2026-12-21',
     title: {
       es: 'Lista de canciones de mariachi por ocasión',
       en: 'Best mariachi songs for every occasion',
