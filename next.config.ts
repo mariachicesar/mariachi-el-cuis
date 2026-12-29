@@ -52,7 +52,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   pageExtensions: ['ts', 'tsx', 'mdx'],
-  images: { formats: ['image/avif', 'image/webp'] },
+  // Serve image files as they are, with no Vercel resizing. The account ran out
+  // of its image-optimization allowance (Dec 2026) and Vercel answered every
+  // uncached size with 402, so musician photos on /book and the package flyers
+  // on /services showed as broken. The sources are already compressed WebP
+  // (mostly 30-150 KB), so nothing on the site should depend on that allowance.
+  images: { unoptimized: true },
   async redirects() {
     // Musician pages used instrument slugs until the member cards landed; they
     // now use first names. Google still has the old URLs, which returned 404
