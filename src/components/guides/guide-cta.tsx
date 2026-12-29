@@ -96,6 +96,18 @@ export function GuideCta({ slug, locale }: { slug: string; locale: Locale }) {
     <aside className="mt-12 max-w-3xl rounded border border-burnished-gold/60 bg-surface-container p-6">
       <h2 className="font-display text-2xl text-burnished-gold">{c.heading}</h2>
       <p className="mt-3 text-on-surface-variant">{c.body}</p>
+      {/* Every guide links to the Los Angeles page: the guides hold most of the
+          site's search traffic and had no link to any city page (2026-12-28). */}
+      <p className="mt-3 text-sm text-on-surface-variant">
+        {es ? 'Tocamos en todo el condado: ' : 'We play across the county: '}
+        <a
+          href={localizedPath('/mariachi/los-angeles', locale)}
+          className="font-medium text-burnished-gold underline underline-offset-4 hover:no-underline"
+        >
+          {es ? 'mariachi en Los Ángeles' : 'mariachi in Los Angeles'}
+        </a>
+        .
+      </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button href={localizedPath(c.primaryHref, locale)} variant="primary">
           {c.primaryLabel}
