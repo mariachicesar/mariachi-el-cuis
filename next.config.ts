@@ -53,6 +53,17 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   pageExtensions: ['ts', 'tsx', 'mdx'],
   images: { formats: ['image/avif', 'image/webp'] },
+  async redirects() {
+    // Musician pages used instrument slugs until the member cards landed; they
+    // now use first names. Google still has the old URLs, which returned 404
+    // (Search Console, 2026-12-28). The role-to-person mapping isn't one to
+    // one (two trumpets), so send them all to the musicians page.
+    const oldMusicianSlugs = 'violin|trompeta|guitarron|vihuela|voz-y-guitarra'
+    return [
+      { source: `/about/:slug(${oldMusicianSlugs})`, destination: '/about', permanent: true },
+      { source: `/en/about/:slug(${oldMusicianSlugs})`, destination: '/en/about', permanent: true },
+    ]
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

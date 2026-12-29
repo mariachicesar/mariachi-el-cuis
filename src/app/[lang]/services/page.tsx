@@ -64,6 +64,10 @@ const COPY = {
   },
   en: {
     title: 'Mariachi services & pricing',
+    // Search-result title only; the H1 keeps `title`. /en/services had 331
+    // impressions and 0 clicks at position 6 with a title that named neither
+    // Los Angeles nor a price (Search Console, 2026-09-28..12-27).
+    seoTitle: `Mariachi Prices & Services in Los Angeles | 7 Songs $${PRICING.sevenSongsFlat}`,
     description:
       'Mariachi for weddings, quinceañeras, masses, serenatas, corporate events, and memorials across Los Angeles County, with exact pricing.',
     intro:
@@ -111,7 +115,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return buildMetadata({
     locale,
     path: '/services',
-    title: t.title,
+    title: 'seoTitle' in t ? t.seoTitle : t.title,
+    titleAbsolute: 'seoTitle' in t,
     description: t.description,
   })
 }
