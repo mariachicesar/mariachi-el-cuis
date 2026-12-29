@@ -627,6 +627,13 @@ export function BookingWizard({
         {location && (
           // eslint-disable-next-line @next/next/no-img-element -- proxied, non-optimizable Static Maps image
           <img
+            // The map is a nice-to-have: when Google refuses it (billing off), hide
+            // it instead of showing a broken image under a working price. The key
+            // remounts it for the next address, so one failure doesn't hide it for good.
+            key={`${location.lat},${location.lng}`}
+            onError={(event) => {
+              event.currentTarget.style.display = 'none'
+            }}
             src={`/api/static-map?lat=${location.lat}&lng=${location.lng}`}
             alt={t.mapAlt}
             width={600}
