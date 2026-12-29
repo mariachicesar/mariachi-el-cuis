@@ -6,14 +6,14 @@ export const GUIDES = [
   {
     slug: 'mariachi-cost-los-angeles',
     datePublished: '2026-09-10',
-    dateModified: '2026-11-02',
+    dateModified: '2026-12-28',
     title: {
       es: '¿Cuánto cuesta un mariachi en Los Ángeles?',
       en: 'How much does a mariachi cost in Los Angeles?',
     },
     seoTitle: {
-      es: '¿Cuánto Cuesta un Mariachi en Los Ángeles? Precios 2026',
-      en: 'How Much Does a Mariachi Cost in Los Angeles? 2026 Prices',
+      es: '¿Cuánto Cuesta un Mariachi en Los Ángeles? Precios 2027',
+      en: 'How Much Does a Mariachi Cost in Los Angeles? 2027 Prices',
     },
     description: {
       es: `Precios fijos, no "desde": $${PRICING.hourlyWeekend} la hora o serenata de 7 canciones por $${PRICING.sevenSongsFlat} entre semana ($${PRICING.weekendSevenSongsFlat} en fin de semana). Depósito, mínimos y cancelación explicados.`,
