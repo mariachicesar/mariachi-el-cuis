@@ -211,6 +211,18 @@ export function formatStartTime(time: string, locale: Locale): string {
   return `${displayHour}:${mm} ${hour < 12 ? 'AM' : 'PM'}`
 }
 
+/** ISO timestamp -> "January 1, 2027, 8:42 PM PST" (Los Angeles time). */
+export function formatSignedAt(iso: string, locale: Locale): string {
+  const at = new Date(iso)
+  const timeZone = 'America/Los_Angeles'
+  const date = at.toLocaleDateString(locale === 'es' ? 'es-US' : 'en-US', { dateStyle: 'long', timeZone })
+  const time = at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone })
+  const zone = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' })
+    .formatToParts(at)
+    .find((part) => part.type === 'timeZoneName')?.value
+  return `${date}, ${formatStartTime(time, locale)} ${zone}`
+}
+
 /** Plain-text rendering of the full personalized agreement (emails fallback, tests). */
 export function buildAgreementText(booking: ContractBooking): string {
   const l = LABELS[booking.locale]
@@ -234,6 +246,6 @@ export function buildAgreementText(booking: ContractBooking): string {
   for (const clause of getClauses(booking.locale, booking.enforcedHours)) {
     lines.push(`${clause.heading}`, ...clause.body, '')
   }
-  lines.push(`${l.signature}: ${booking.signatureName}`, `${l.signedAt}: ${booking.signedAt}`)
+  lines.push(`${l.signature}: ${booking.signatureName}`, `${l.signedAt}: ${formatSignedAt(booking.signedAt, booking.locale)}`)
   return lines.join('\n')
 }

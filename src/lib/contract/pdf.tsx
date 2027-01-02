@@ -1,6 +1,6 @@
 import 'server-only'
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer'
-import { CONTRACT_VERSION, formatStartTime, formatUsd, getClauses, type ContractBooking } from './terms'
+import { CONTRACT_VERSION, formatSignedAt, formatStartTime, formatUsd, getClauses, type ContractBooking } from './terms'
 import { siteConfig } from '@/lib/config/site'
 
 const styles = StyleSheet.create({
@@ -32,7 +32,7 @@ const LABELS = {
     depositPaid: 'Depósito pagado',
     balanceDue: 'Saldo pendiente',
     clientSignature: 'Firma del cliente',
-    bandSignature: 'ConFirma — Mariachi El Cuis',
+    bandSignature: 'Contrafirma — Mariachi El Cuis',
     signedAt: 'Firmado el',
     confirmedAt: 'Confirmado el',
     version: 'Versión del contrato',
@@ -146,14 +146,12 @@ export async function buildAgreementPdf(
           <Text style={styles.sectionTitle}>{t.clientSignature}</Text>
           <Text style={styles.signatureLine}>{booking.signatureName}</Text>
           <Text>
-            {t.signedAt}: {booking.signedAt}
+            {t.signedAt}: {formatSignedAt(booking.signedAt, booking.locale)}
           </Text>
           <Text style={[styles.sectionTitle, { marginTop: 16 }]}>{t.bandSignature}</Text>
-          <Text style={styles.signatureLine}>
-            {siteConfig.ownerLegalName}, {siteConfig.name}
-          </Text>
+          <Text style={styles.signatureLine}>{siteConfig.name}</Text>
           <Text>
-            {t.confirmedAt}: {countersignedAt}
+            {t.confirmedAt}: {formatSignedAt(countersignedAt, booking.locale)}
           </Text>
         </View>
       </Page>

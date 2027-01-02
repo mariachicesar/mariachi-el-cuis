@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   buildAgreementText,
   CONTRACT_VERSION,
+  formatSignedAt,
   formatStartTime,
   getClauses,
   type ContractBooking,
@@ -104,7 +105,7 @@ describe('buildAgreementText', () => {
     expect(text).toContain('$100')
     expect(text).toContain('$900')
     expect(text).toContain(CONTRACT_VERSION)
-    expect(text).toContain('2026-09-15T12:00:00.000Z')
+    expect(text).toContain('15 de septiembre de 2026, 5:00 a. m. PDT')
   })
 
   test('renders in English', () => {
@@ -113,4 +114,11 @@ describe('buildAgreementText', () => {
     expect(text).toContain('3 business days')
     expect(text).toContain('equal or greater talent')
   })
+})
+
+test('signing times read as Los Angeles dates, not UTC', () => {
+  // 04:42 UTC on Jan 2 is still the evening of Jan 1 in Los Angeles.
+  expect(formatSignedAt('2027-01-02T04:42:30.477Z', 'en')).toBe('January 1, 2027, 8:42 PM PST')
+  expect(formatSignedAt('2027-01-02T04:42:30.477Z', 'es')).toBe('1 de enero de 2027, 8:42 p. m. PST')
+  expect(formatSignedAt('2027-07-02T04:42:30.477Z', 'en')).toBe('July 1, 2027, 9:42 PM PDT')
 })
