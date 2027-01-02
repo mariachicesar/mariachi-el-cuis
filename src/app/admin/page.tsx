@@ -26,6 +26,7 @@ const labelStyle: React.CSSProperties = { display: 'block', fontSize: '13px', co
 
 function ErrorMessage({ state }: { state: AdminActionState }) {
   if (state.ok) return <p style={{ color: '#7ee787' }}>{state.message}</p>
+  if (state.message) return <p style={{ color: '#ff8080' }}>{state.message}</p>
   if (state.error === 'validation') return <p style={{ color: '#ff8080' }}>Check the highlighted fields.</p>
   if (state.error === 'not_configured')
     return <p style={{ color: '#ff8080' }}>Missing server configuration (email/Stripe/calendar env vars).</p>
@@ -163,7 +164,7 @@ export default function AdminBookingPage() {
       <h1>Phone booking — manual entry</h1>
       <p style={{ color: '#aaa', fontSize: '14px' }}>
         Fill in the booking details, then choose one option: send the signed agreement (deposit
-        already collected), or email the customer a Stripe link to pay the deposit themselves.
+        already collected; you get a copy by email), or email the customer a Stripe link to pay the deposit themselves.
       </p>
 
       <form>
@@ -396,6 +397,24 @@ export default function AdminBookingPage() {
             }}
           >
             {paymentPending ? 'Sending…' : 'Email Stripe deposit link'}
+          </button>
+
+          {/* A plain form post to a new tab: phones block tabs opened by script. */}
+          <button
+            type="submit"
+            formAction="/admin/contract"
+            formMethod="post"
+            formTarget="_blank"
+            style={{
+              padding: '10px 16px',
+              background: 'transparent',
+              color: '#F5EFE3',
+              border: '1px solid #777',
+              borderRadius: '6px',
+              fontWeight: 'bold',
+            }}
+          >
+            View contract (sends nothing)
           </button>
         </div>
       </form>

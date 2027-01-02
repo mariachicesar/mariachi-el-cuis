@@ -26,6 +26,9 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: SITE_URL,
       RESEND_API_KEY: '',
       CONTACT_TO_EMAIL: '',
+      // Throwaway login for the /admin tests (tests/e2e/admin-contract.spec.ts).
+      ADMIN_USER: 'e2e-admin',
+      ADMIN_PASSWORD: 'e2e-password',
     },
   },
 })

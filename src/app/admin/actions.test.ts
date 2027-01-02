@@ -16,7 +16,11 @@ vi.mock('resend', () => {
 })
 vi.mock('@/lib/env', () => ({
   features: { calendar: true, email: true, stripe: true },
-  env: { RESEND_API_KEY: 're_x', NEXT_PUBLIC_SITE_URL: 'https://mariachielcuis.com' },
+  env: {
+    RESEND_API_KEY: 're_x',
+    CONTACT_TO_EMAIL: 'owner@example.com',
+    NEXT_PUBLIC_SITE_URL: 'https://mariachielcuis.com',
+  },
 }))
 
 afterEach(() => vi.resetAllMocks())
@@ -197,3 +201,64 @@ test.each(['facebook', 'google_ads', 'google_organic', 'referral', 'repeat', 'ot
     expect(createHoldEvent.mock.calls[0]![0].description).toContain(`\nLead source: ${leadSource}`)
   },
 )
+
+function emailTo(address: string) {
+  return send.mock.calls.map((c) => c[0]).find((email) => email.to === address)
+}
+
+const CONTRACT = [
+  { filename: 'performance-agreement.pdf', content: Buffer.from('pdf').toString('base64') },
+]
+
+test('sendAgreementAction emails the owner a copy with the same contract PDF', async () => {
+  mockHappyPath()
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction({ ok: false }, formData(validFields))
+
+  expect(emailTo('customer@example.com').attachments).toEqual(CONTRACT)
+  const copy = emailTo('owner@example.com')
+  expect(copy.attachments).toEqual(CONTRACT)
+  expect(copy.subject).toBe('Contract copy — Test Customer')
+  expect(copy.html).toContain('2135551234')
+  expect(result.ok).toBe(true)
+  expect(result.message).toContain('A copy was sent to your email')
+})
+
+test('the owner still gets the contract when the customer email is refused', async () => {
+  mockHappyPath()
+  send.mockImplementation(async ({ to }) =>
+    to === 'customer@example.com' ? { error: { message: 'bounced' } } : {},
+  )
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction({ ok: false }, formData(validFields))
+
+  expect(emailTo('owner@example.com').attachments).toEqual(CONTRACT)
+  expect(result.ok).toBe(false)
+  expect(result.error).toBe('send_failed')
+  expect(result.message).toContain('A copy was sent to your email')
+})
+
+test('a failed owner copy is reported but the agreement still counts as sent', async () => {
+  mockHappyPath()
+  send.mockImplementation(async ({ to }) =>
+    to === 'owner@example.com' ? { error: { message: 'refused' } } : {},
+  )
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction({ ok: false }, formData(validFields))
+
+  expect(result.ok).toBe(true)
+  expect(result.message).toContain('Agreement sent to customer@example.com')
+  expect(result.message).toContain('Your copy could not be sent')
+})
+
+test('a contract PDF that cannot be created is reported, not called sent', async () => {
+  mockHappyPath()
+  buildAgreementPdf.mockRejectedValue(new Error('pdf boom'))
+  const { sendAgreementAction } = await import('./actions')
+  const result = await sendAgreementAction({ ok: false }, formData(validFields))
+
+  expect(result.ok).toBe(false)
+  expect(result.error).toBe('pdf_failed')
+  // The confirmation still goes out, without claiming a contract is attached.
+  expect(emailTo('customer@example.com').html).not.toContain('agreement is attached')
+})
